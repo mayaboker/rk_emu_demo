@@ -132,6 +132,27 @@ The arrows show logical calls. A visual verification can call core 0 again withi
 
 The first gap lasted five updates. The second lasted 40 updates near the bottom edge and ended at frame 798. Both the 20- and 60-frame settings recovered at the same frames because the first gap fit both horizons and the edge rule covered the second. [Frame-by-frame trace](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv) · [Horizon comparison](../artifacts/kalmannet/runs/20261129T161649Z-1361640/car1-horizon-comparison.json)
 
+### Worked correction from frame 455
+
+At frame 455 the car moved quickly up and left in the image. NanoTrack's selected proposal had a **0.99995 foreground score**, so the controller accepted it. The proposal's left edge was at **812.5 px**. KalmanNet received that measured box and recent box history, returned a gain matrix, and the CPU applied the gain to the difference between the measurement and its motion prior. The filtered left edge became **836.1 px**. The labeled car's left edge was **838.0 px**. [Recorded proposal and correction](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv) · [KalmanNet update](../nanotrack/kalmannet.py)
+
+```mermaid
+flowchart LR
+    A[Frame 455 image] --> N[Core 0 NanoTrack<br/>box x = 812.5<br/>score = 0.99995]
+    N --> G[CPU accepts box and forms<br/>measurement minus motion prior]
+    G --> K[Core 1 KalmanNet<br/>learned 4 by 4 gain]
+    K --> F[CPU corrected box<br/>x = 836.1]
+    F --> S[Frame 456 search crop<br/>positioned from corrected box]
+```
+
+| Frame 455 box | Rounded `(x, y, width, height)` | IoU with the labeled car |
+|---|---|---:|
+| NanoTrack proposal, magenta | `(812.5, 124.2, 47.6, 27.2)` | 0.191 |
+| KalmanNet corrected box, green | `(836.1, 135.0, 47.9, 28.0)` | 0.764 |
+| Offline reference box | `(838.0, 134.0, 46.0, 24.0)` | 1.000 |
+
+The correction raised overlap by **0.572 IoU** on this frame. It changed the tracker's box state and next search location. It did not alter NanoTrack's weights. The reference box was used only to calculate these IoUs after the run. The 0.99995 score measured how strongly NanoTrack favored foreground at its selected location, while the IoU measured how closely each box matched the labeled car. [Offline IoU calculation](../nanotrack/recovery_report.py)
+
 ## 6. Verify the offline tracking accuracy
 
 After playback, the evaluator reads the green `filtered_x/y/w/h` box and the UAV123 reference box for the same frame. It computes `IoU = intersection area / union area`. It skips the first annotation row of each segment and rows with nonfinite coordinates or nonpositive size. The tracker itself runs continuously across the boundaries. Mean IoU is the sum of the 809 included frame IoUs divided by 809. The count at IoU ≥ 0.5 was **758/809 (93.7%)**. Accuracy labels are read only on the PC during this evaluation. [Offline evaluator](../nanotrack/recovery_report.py)
