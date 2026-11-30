@@ -153,6 +153,12 @@ flowchart LR
 
 The correction raised overlap by **0.572 IoU** on this frame. It changed the tracker's box state and next search location. It did not alter NanoTrack's weights. The reference box was used only to calculate these IoUs after the run. The 0.99995 score measured how strongly NanoTrack favored foreground at its selected location, while the IoU measured how closely each box matched the labeled car. [Offline IoU calculation](../nanotrack/recovery_report.py)
 
+### What happens when the score falls
+
+Frame 511 shows the low-score path. NanoTrack proposed `(517.3, 94.3, 34.9, 22.8)` with score **0.9472**. The controller rejected that proposal and kept the forecast `(515.3, 96.1, 34.9, 22.2)` as the green box. It wrote the forecast's center and size into NanoTrack's tracker state. On frame 512, NanoTrack searched around the next forecast and returned another proposal. The controller continued forecasting until a return was confirmed on frame 516. [Recorded frames 510–516](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv) · [Forecast and tracker state](../nanotrack/recovery.py)
+
+The forecast uses velocity estimated from the preceding accepted **KalmanNet-filtered boxes**. During coasting, the CPU advances that velocity. The core 1 gain graph waits for an accepted measurement, so it does not make a new gain update on frame 511. This keeps an unreliable proposal from changing the filter's recurrent state. The green forecast still changes NanoTrack's next search crop. The input box state changes, while the model weights and output head remain fixed. On reacquisition, the controller resets the filter at the confirmed box, runs the gain update, and refreshes NanoTrack's image template. [Filter update](../nanotrack/kalmannet.py) · [Acceptance rule](../nanotrack/recovery.py)
+
 ## 6. Verify the offline tracking accuracy
 
 After playback, the evaluator reads the green `filtered_x/y/w/h` box and the UAV123 reference box for the same frame. It computes `IoU = intersection area / union area`. It skips the first annotation row of each segment and rows with nonfinite coordinates or nonpositive size. The tracker itself runs continuously across the boundaries. Mean IoU is the sum of the 809 included frame IoUs divided by 809. The count at IoU ≥ 0.5 was **758/809 (93.7%)**. Accuracy labels are read only on the PC during this evaluation. [Offline evaluator](../nanotrack/recovery_report.py)
