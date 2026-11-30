@@ -2,13 +2,44 @@
 
 The reference is run `20261129T161838Z-1363252`. It played all 877 frames of `car1.mp4` at **22.87 FPS** with the video and live CPU/NPU graph open. Its green box achieved **0.737675 mean IoU** over 809 visible updates. Use the saved models and a single first-frame box to reproduce the trajectory. GUI throughput can vary between runs. [Reference report](../artifacts/kalmannet/runs/20261129T161838Z-1363252/report.json) · [Per-frame results](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv)
 
-## Idea and network sources
+## Abstract
 
-NanoTrack finds the car from image crops. It compares the current search crop with a stored image of the target and proposes a bounding box and foreground score. KalmanNet follows the motion of that box over time. It receives NanoTrack's accepted box as a measurement and returns a learned gain that the CPU uses to correct its position and size estimate. The corrected box guides NanoTrack's search on the next frame. This feedback helps the search stay near the car when a proposal is noisy and gives it a predicted location to search during an occlusion.
+The tracker combines two different kinds of information. NanoTrack looks at image pixels to find the car in the current frame. KalmanNet uses the recent sequence of bounding boxes to estimate how the car's position and size should evolve. NanoTrack supplies a measured box. KalmanNet supplies a learned correction to that measurement. The corrected box tells NanoTrack where to look in the next frame. This creates a feedback loop that can keep the search near a moving car when individual detections are noisy.
 
-The networks run as two parts of one tracking loop on the ROCK 5B. NanoTrack's template, search and head RKNN graphs use NPU core 0. The KalmanNet gain graph uses NPU core 1. Each accepted measurement reaches core 1 after core 0 produces its proposal. The CPU decodes the proposal, decides whether it is trustworthy, applies the gain, and updates the search position. During a loss, the CPU advances a motion forecast and looks for visual evidence before refreshing NanoTrack's template. KalmanNet learns how to correct accepted boxes. The recovery controller decides when an observation is safe to use. [Tracking loop](../nanotrack/kalmannet.py) · [Recovery controller](../nanotrack/recovery.py)
+When the car is hidden, the controller keeps moving the search area using the last accepted box and its estimated velocity. It asks NanoTrack to inspect that area and accepts a return only after visual confirmation. The controller implements this loss and return logic on the CPU. The KalmanNet graph computes a gain when an observation is accepted. [Tracking loop](../nanotrack/kalmannet.py) · [Recovery controller](../nanotrack/recovery.py)
 
-The NanoTrack ONNX graphs came from the [NanoTrack V3 model directory in HonglinChu/SiamTrackers](https://github.com/HonglinChu/SiamTrackers/tree/248663fde6bf7c40190cf10ee396d5662919ecd3/NanoTrack/models/nanotrackv3). Their file hashes and the source revision are recorded locally. The KalmanNet gain network follows [KalmanNet Architecture 2 in the authors' repository](https://github.com/KalmanNet/KalmanNet_TSP/blob/828a2cf529bc84f43b37d543d916fe5858054457/KNet/KalmanNet_nn.py). This project's gain weights were trained locally on synthetic box trajectories, exported to ONNX, and converted to RKNN. [NanoTrack source manifest](../models/SOURCE.md) · [Local KalmanNet builder](../nanotrack/build_kalmannet.py)
+## Block diagram
+
+```mermaid
+flowchart LR
+    V[Video frame] --> C[CPU crop using current box]
+    C --> N[NPU core 0<br/>NanoTrack template, search, head]
+    T[Stored target template] --> N
+    N --> M[CPU decode<br/>proposal box and score]
+    M --> G{CPU accepts<br/>measurement?}
+    G -->|yes| K[NPU core 1<br/>KalmanNet learned gain]
+    K --> U[CPU correct<br/>box estimate]
+    G -->|no| P[CPU motion forecast<br/>and appearance search]
+    U --> B[Next search box]
+    P --> B
+    B -->|next frame| C
+```
+
+The diagram follows the adaptive tracker. The first frame provides a user chosen target box and its image template. During normal tracking, NanoTrack returns a proposed box and a foreground score. A reliable proposal goes to KalmanNet as a measurement. The CPU applies KalmanNet's gain, producing the green filtered box. That box controls NanoTrack's next crop center and size. A rejected proposal leads to a motion forecast and visual search instead. The magenta GUI box shows NanoTrack's current proposal. [NanoTrack decoder](../nanotrack/tracker.py) · [Box feedback](../nanotrack/recovery.py)
+
+## How the networks relate in one frame
+
+1. **Position the search.** The CPU starts with the previous green box or a motion forecast. It places a 255×255 search crop around that position. NanoTrack's stored template represents a 127×127 crop of the target.
+2. **Measure from pixels.** NanoTrack runs its search and head graphs on NPU core 0. The CPU selects one of the 225 grid locations using its foreground score, size and aspect penalty, and spatial window. It decodes the selected location into the magenta box.
+3. **Decide whether to trust the measurement.** The CPU checks score, edge behavior, appearance match and recent recovery state. A high foreground score alone may still identify a distractor.
+4. **Correct an accepted box.** The CPU forms a motion prior and the difference between that prior and NanoTrack's box. KalmanNet runs on NPU core 1 and outputs a learned 4×4 gain matrix. The CPU multiplies the gain by the difference and adds the correction to the prior.
+5. **Steer the next frame.** The CPU writes the corrected box center and size to NanoTrack's tracker state. When a box is rejected, it uses its velocity forecast for the search instead. The template is refreshed from image pixels after a confirmed return or during reliable tracking at the configured interval.
+
+Core 1 depends on core 0's accepted measurement for that frame, so these calls occur in order. The two NPU cores give each graph its own placement, while the CPU joins the outputs and maintains tracking state. The fixed model weights do not change during playback. The box passed back to NanoTrack changes where its next search crop is taken. [Core assignment and estimator](../nanotrack/kalmannet.py) · [Acceptance and crop placement](../nanotrack/recovery.py)
+
+## Network sources
+
+The NanoTrack ONNX graphs came from the [NanoTrack V3 model directory in HonglinChu/SiamTrackers](https://github.com/HonglinChu/SiamTrackers/tree/248663fde6bf7c40190cf10ee396d5662919ecd3/NanoTrack/models/nanotrackv3). Their file hashes and source revision are recorded locally. The KalmanNet gain network follows [KalmanNet Architecture 2 in the authors' repository](https://github.com/KalmanNet/KalmanNet_TSP/blob/828a2cf529bc84f43b37d543d916fe5858054457/KNet/KalmanNet_nn.py). This project's gain weights were trained locally on synthetic box trajectories, exported to ONNX, and converted to RKNN. [NanoTrack source manifest](../models/SOURCE.md) · [Local KalmanNet builder](../nanotrack/build_kalmannet.py)
 
 ## 1. Prepare the same inputs
 
