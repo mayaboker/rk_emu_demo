@@ -1,0 +1,8 @@
+{
+  "visible_updates": 626,
+  "mean_raw_iou": 0.3552137303914839,
+  "mean_feedback_iou": 0.35347862667131363,
+  "feedback_iou_at_least_half": 262,
+  "last_visible_iou": 0.0,
+  "confirmed_returns": []
+}

@@ -1,0 +1,624 @@
+I rknn-toolkit2 version: 2.3.2
+I Loading :   0%|                                                            | 0/96 [00:00<?, ?it/s]I Loading : 100%|███████████████████████████████████████████████| 96/96 [00:00<00:00, 131974.17it/s]
+[1;33mW[0m [1;33mload_onnx: The config.mean_values is None, zeros will be set for input 0![0m
+[1;33mW[0m [1;33mload_onnx: The config.std_values is None, ones will be set for input 0![0m
+D base_optimize ...
+D base_optimize done.
+D 
+D fold_constant ...
+D fold_constant done.
+D 
+D correct_ops ...
+D correct_ops done.
+D 
+D fuse_ops ...
+D fuse_ops results:
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_4'], add node = ['GlobalAveragePool_4_2conv0', 'GlobalAveragePool_4_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_6'], add node = ['205_tp', '205_tp_rs', 'Gemm_6#1', '206_mm_tp', '206_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['206_rs', '207-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_8'], add node = ['207_tp', '207_tp_rs', 'Gemm_8#1', '208_mm_tp', '208_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_27'], add node = ['GlobalAveragePool_27_2conv0', 'GlobalAveragePool_27_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_29'], add node = ['255_tp', '255_tp_rs', 'Gemm_29#1', '256_mm_tp', '256_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['256_rs', '257-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_31'], add node = ['257_tp', '257_tp_rs', 'Gemm_31#1', '258_mm_tp', '258_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_40'], add node = ['GlobalAveragePool_40_2conv0', 'GlobalAveragePool_40_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_42'], add node = ['289_tp', '289_tp_rs', 'Gemm_42#1', '290_mm_tp', '290_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['290_rs', '291-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_44'], add node = ['291_tp', '291_tp_rs', 'Gemm_44#1', '292_mm_tp', '292_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_54'], add node = ['GlobalAveragePool_54_2conv0', 'GlobalAveragePool_54_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_56'], add node = ['324_tp', '324_tp_rs', 'Gemm_56#1', '325_mm_tp', '325_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['325_rs', '326-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_58'], add node = ['326_tp', '326_tp_rs', 'Gemm_58#1', '327_mm_tp', '327_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_68'], add node = ['GlobalAveragePool_68_2conv0', 'GlobalAveragePool_68_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_70'], add node = ['359_tp', '359_tp_rs', 'Gemm_70#1', '360_mm_tp', '360_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['360_rs', '361-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_72'], add node = ['361_tp', '361_tp_rs', 'Gemm_72#1', '362_mm_tp', '362_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_81'], add node = ['GlobalAveragePool_81_2conv0', 'GlobalAveragePool_81_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_83'], add node = ['393_tp', '393_tp_rs', 'Gemm_83#1', '394_mm_tp', '394_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['394_rs', '395-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_85'], add node = ['395_tp', '395_tp_rs', 'Gemm_85#1', '396_mm_tp', '396_mm_tp_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_95'], add node = ['GlobalAveragePool_95_2conv0', 'GlobalAveragePool_95_2conv1']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_97'], add node = ['428_tp', '428_tp_rs', 'Gemm_97#1', '429_mm_tp', '429_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['429_rs', '430-rs']
+D     convert_gemm_by_exmatmul: remove node = ['Gemm_99'], add node = ['430_tp', '430_tp_rs', 'Gemm_99#1', '431_mm_tp', '431_mm_tp_rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['205_rs', '205_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['207_rs', '207_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['255_rs', '255_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['257_rs', '257_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['289_rs', '289_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['291_rs', '291_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['324_rs', '324_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['326_rs', '326_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['359_rs', '359_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['361_rs', '361_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['393_rs', '393_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['395_rs', '395_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['428_rs', '428_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['430_rs', '430_tp-rs']
+D     bypass_two_reshape: remove node = ['205_rs', 'Reshape_5']
+D     fuse_transpose_reshape: remove node = ['205_tp', '206_mm_tp']
+D     bypass_two_reshape: remove node = ['207_rs', '207-rs']
+D     fuse_transpose_reshape: remove node = ['207_tp', '208_mm_tp']
+D     bypass_two_reshape: remove node = ['255_rs', 'Reshape_28']
+D     fuse_transpose_reshape: remove node = ['255_tp', '256_mm_tp']
+D     bypass_two_reshape: remove node = ['257_rs', '257-rs']
+D     fuse_transpose_reshape: remove node = ['257_tp', '258_mm_tp']
+D     bypass_two_reshape: remove node = ['289_rs', 'Reshape_41']
+D     fuse_transpose_reshape: remove node = ['289_tp', '290_mm_tp']
+D     bypass_two_reshape: remove node = ['291_rs', '291-rs']
+D     fuse_transpose_reshape: remove node = ['291_tp', '292_mm_tp']
+D     bypass_two_reshape: remove node = ['324_rs', 'Reshape_55']
+D     fuse_transpose_reshape: remove node = ['324_tp', '325_mm_tp']
+D     bypass_two_reshape: remove node = ['326_rs', '326-rs']
+D     fuse_transpose_reshape: remove node = ['326_tp', '327_mm_tp']
+D     bypass_two_reshape: remove node = ['359_rs', 'Reshape_69']
+D     fuse_transpose_reshape: remove node = ['359_tp', '360_mm_tp']
+D     bypass_two_reshape: remove node = ['361_rs', '361-rs']
+D     fuse_transpose_reshape: remove node = ['361_tp', '362_mm_tp']
+D     bypass_two_reshape: remove node = ['393_rs', 'Reshape_82']
+D     fuse_transpose_reshape: remove node = ['393_tp', '394_mm_tp']
+D     bypass_two_reshape: remove node = ['395_rs', '395-rs']
+D     fuse_transpose_reshape: remove node = ['395_tp', '396_mm_tp']
+D     bypass_two_reshape: remove node = ['428_rs', 'Reshape_96']
+D     fuse_transpose_reshape: remove node = ['428_tp', '429_mm_tp']
+D     bypass_two_reshape: remove node = ['430_rs', '430-rs']
+D     fuse_transpose_reshape: remove node = ['430_tp', '431_mm_tp']
+D     bypass_two_reshape: remove node = ['205_tp_rs', '205_tp-rs', '206_rs', '206_mm_tp_rs', '207_tp_rs', '207_tp-rs', '255_tp_rs', '255_tp-rs', '256_rs', '256_mm_tp_rs', '257_tp_rs', '257_tp-rs', '289_tp_rs', '289_tp-rs', '290_rs', '290_mm_tp_rs', '291_tp_rs', '291_tp-rs', '324_tp_rs', '324_tp-rs', '325_rs', '325_mm_tp_rs', '326_tp_rs', '326_tp-rs', '359_tp_rs', '359_tp-rs', '360_rs', '360_mm_tp_rs', '361_tp_rs', '361_tp-rs', '393_tp_rs', '393_tp-rs', '394_rs', '394_mm_tp_rs', '395_tp_rs', '395_tp-rs', '428_tp_rs', '428_tp-rs', '429_rs', '429_mm_tp_rs', '430_tp_rs', '430_tp-rs']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_6#1'], add node = ['Gemm_6#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_8#1'], add node = ['Gemm_8#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_29#1'], add node = ['Gemm_29#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_31#1'], add node = ['Gemm_31#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_42#1'], add node = ['Gemm_42#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_44#1'], add node = ['Gemm_44#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_56#1'], add node = ['Gemm_56#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_58#1'], add node = ['Gemm_58#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_70#1'], add node = ['Gemm_70#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_72#1'], add node = ['Gemm_72#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_83#1'], add node = ['Gemm_83#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_85#1'], add node = ['Gemm_85#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_97#1'], add node = ['Gemm_97#2']
+D     convert_exmatmul_to_conv: remove node = ['Gemm_99#1'], add node = ['Gemm_99#2']
+D     fold_constant ...
+D     fold_constant done.
+D fuse_ops done.
+D 
+[1;33mW[0m [1;33mbuild: found outlier value, this may affect quantization accuracy
+                        const nameabs_mean    abs_std     outlier value
+                        462      0.84        1.27        -10.901     
+                        471      0.71        0.98        16.540      
+                        489      1.25        3.60        -163.647    
+                        498      0.82        2.27        67.896      
+                        507      0.24        0.95        21.625      
+                        516      0.60        1.28        33.481      [0m
+D sparse_weight ...
+D sparse_weight done.
+D 
+I GraphPreparing :   0%|                                                    | 0/112 [00:00<?, ?it/s]I GraphPreparing : 100%|███████████████████████████████████████| 112/112 [00:00<00:00, 16631.69it/s]
+I Quantizating :   0%|                                                      | 0/112 [00:00<?, ?it/s]I Quantizating :  28%|████████████▏                               | 31/112 [00:00<00:00, 309.74it/s]I Quantizating :  76%|█████████████████████████████████▍          | 85/112 [00:00<00:00, 442.26it/s]I Quantizating : 100%|███████████████████████████████████████████| 112/112 [00:00<00:00, 431.10it/s]
+D 
+D quant_optimizer ...
+D quant_optimizer results:
+D     adjust_relu: ['Relu_98', 'Relu_84', 'Relu_71', 'Relu_57', 'Relu_43', 'Relu_30', 'Relu_21', 'Relu_19', 'Relu_16', 'Relu_14', 'Relu_7', 'Relu_3']
+D     adjust_hardswish: ['HardSwish_93', 'HardSwish_89', 'HardSwish_79', 'HardSwish_66', 'HardSwish_62', 'HardSwish_52', 'HardSwish_48', 'HardSwish_38', 'HardSwish_35', 'HardSwish_25', 'HardSwish_1']
+D     adjust_tanh_sigmoid: ['HardSigmoid_86', 'HardSigmoid_59', 'HardSigmoid_45']
+D     adjust_no_change_node: ['396_mm_tp_rs', '327_mm_tp_rs', '292_mm_tp_rs']
+D quant_optimizer done.
+D 
+[1;33mW[0m [1;33mbuild: The default input dtype of 'input' is changed from 'float32' to 'int8' in rknn model for performance!
+                       Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of 'output' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+I rknn building ...
+I RKNN: [15:44:26.190] compress = 0, conv_eltwise_activation_fuse = 1, global_fuse = 1, multi-core-model-mode = 7, output_optimize = 1, layout_match = 1, enable_argb_group = 0, op_group_sram_opt = 0, enable_flash_attention = 0, op_group_nbuf_opt = 0, safe_fuse = 0
+I RKNN: librknnc version: 2.3.2 (e045de294f@2025-04-07T19:48:25)
+D RKNN: [15:44:26.208] RKNN is invoked
+D RKNN: [15:44:26.287] >>>>>> start: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [15:44:26.287] <<<<<<<< end: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [15:44:26.287] >>>>>> start: rknn::RKNNSetOpTargetPass
+D RKNN: [15:44:26.287] <<<<<<<< end: rknn::RKNNSetOpTargetPass
+D RKNN: [15:44:26.287] >>>>>> start: rknn::RKNNBindNorm
+D RKNN: [15:44:26.287] <<<<<<<< end: rknn::RKNNBindNorm
+D RKNN: [15:44:26.287] >>>>>> start: rknn::RKNNEliminateQATDataConvert
+D RKNN: [15:44:26.287] <<<<<<<< end: rknn::RKNNEliminateQATDataConvert
+D RKNN: [15:44:26.287] >>>>>> start: rknn::RKNNConvStrideFixPass
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNConvStrideFixPass
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNTileGroupConv
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNTileGroupConv
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNAddConvBias
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNAddConvBias
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNTileChannel
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNTileChannel
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNDuplicateWeightPass
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNDuplicateWeightPass
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNInitRNNConst
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNInitRNNConst
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNPerChannelPrep
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNPerChannelPrep
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNBnQuant
+D RKNN: [15:44:26.288] <<<<<<<< end: rknn::RKNNBnQuant
+D RKNN: [15:44:26.288] >>>>>> start: rknn::RKNNFuseOptimizerPass
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNFuseOptimizerPass
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNTurnAutoPad
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNTurnAutoPad
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNInitCastConst
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNInitCastConst
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNMultiSurfacePass
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNMultiSurfacePass
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNSubgraphManager
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNSubgraphManager
+D RKNN: [15:44:26.295] >>>>>> start: OpEmit
+D RKNN: [15:44:26.295] <<<<<<<< end: OpEmit
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNAddFirstConv
+D RKNN: [15:44:26.295] <<<<<<<< end: rknn::RKNNAddFirstConv
+D RKNN: [15:44:26.295] >>>>>> start: rknn::RKNNTilingPass
+D RKNN: [15:44:26.296] <<<<<<<< end: rknn::RKNNTilingPass
+D RKNN: [15:44:26.296] >>>>>> start: rknn::RKNNLayoutMatchPass
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+W RKNN: [15:44:26.296] LayoutMatchManager: recursion_depth=3, Logic is Dangerous, Will Force layout to native.
+D RKNN: [15:44:26.296] <<<<<<<< end: rknn::RKNNLayoutMatchPass
+D RKNN: [15:44:26.296] >>>>>> start: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:26.296] <<<<<<<< end: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:26.296] >>>>>> start: rknn::RKNNAllocateConvCachePass
+D RKNN: [15:44:26.296] <<<<<<<< end: rknn::RKNNAllocateConvCachePass
+D RKNN: [15:44:26.296] >>>>>> start: OpEmit
+D RKNN: [15:44:26.297] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.297] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.297] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.297] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.298] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.298] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.298] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.298] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.299] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.300] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.301] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.301] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.301] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.301] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:26.301] <<<<<<<< end: OpEmit
+D RKNN: [15:44:26.301] >>>>>> start: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:26.301] <<<<<<<< end: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:26.301] >>>>>> start: rknn::RKNNProfileAnalysisPass
+D RKNN: [15:44:26.301] <<<<<<<< end: rknn::RKNNProfileAnalysisPass
+D RKNN: [15:44:26.302] >>>>>> start: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:26.302] <<<<<<<< end: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:26.302] >>>>>> start: rknn::RKNNWeightTransposePass
+W RKNN: [15:44:26.306] Warning: Tensor 537 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 537 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 545 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 545 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 553 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 553 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 561 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 561 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 569 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 569 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 577 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.30E RKNN: [15:44:26.314] Unkown op target: 0
+6] Warning: Tensor 577 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 585 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 585 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 208_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.306] Warning: Tensor 208_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 258_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 258_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 292_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 292_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 327_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 327_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 396_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 396_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 431_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:26.307] Warning: Tensor 431_mm_tp_rs_i1 need parameter qtype, type is set to float16 by default!
+D RKNN: [15:44:26.307] <<<<<<<< end: rknn::RKNNWeightTransposePass
+D RKNN: [15:44:26.307] >>>>>> start: rknn::RKNNCPUWeightTransposePass
+D RKNN: [15:44:26.307] <<<<<<<< end: rknn::RKNNCPUWeightTransposePass
+D RKNN: [15:44:26.307] >>>>>> start: rknn::RKNNModelBuildPass
+D RKNN: [15:44:26.317] <<<<<<<< end: rknn::RKNNModelBuildPass
+D RKNN: [15:44:26.317] >>>>>> start: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [15:44:26.322] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.322]                                                         Network Layer Information Table                                                      
+D RKNN: [15:44:26.322] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.322] ID   OpType             DataType Target InputShape                               OutputShape            Cycles(DDR/NPU/Total)    RW(KB)       FullName        
+D RKNN: [15:44:26.322] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.322] 0    InputOperator      INT8     NPU    \                                        (1,3,127,127)          0/0/0                    0            InputOperator:input
+D RKNN: [15:44:26.322] 1    ConvHardSwish      INT8     NPU    (1,3,127,127),(16,3,3,3),(16)            (1,16,64,64)           4925/36864/36864         49           Conv:Conv_0     
+D RKNN: [15:44:26.322] 2    ConvRelu           INT8     NPU    (1,16,64,64),(1,16,3,3),(16)             (1,16,32,32)           3491/9216/9216           64           Conv:Conv_2     
+D RKNN: [15:44:26.322] 3    Conv               INT8     NPU    (1,16,32,32),(1,16,7,7),(16)             (1,16,5,5)             765/1568/1568            17           Conv:GlobalAveragePool_4_2conv0
+D RKNN: [15:44:26.322] 4    Conv               INT8     NPU    (1,16,5,5),(1,16,5,5),(16)               (1,16,1,1)             57/400/400               1            Conv:GlobalAveragePool_4_2conv1
+D RKNN: [15:44:26.322] 5    ConvRelu           INT8     NPU    (1,16,1,1),(8,16,1,1),(8)                (1,8,1,1)              18/64/64                 0            Conv:Gemm_6#2   
+D RKNN: [15:44:26.322] 6    Conv               INT8     NPU    (1,8,1,1),(16,8,1,1),(16)                (1,16,1,1)             23/64/64                 0            Conv:Gemm_8#2   
+D RKNN: [15:44:26.322] 7    Reshape            INT8     NPU    (1,16,1,1),(2)                           (1,16)                 0/0/0                    0            Reshape:208_mm_tp_rs
+D RKNN: [15:44:26.322] 8    HardSigmoid        INT8     NPU    (1,16)                                   (1,16)                 0/0/0                    0            HardSigmoid:HardSigmoid_9
+D RKNN: [15:44:26.322] 9    Reshape            INT8     NPU    (1,16),(4)                               (1,16,1,1)             0/0/0                    0            Reshape:Reshape_10
+D RKNN: [15:44:26.322] 10   Mul                INT8     NPU    (1,16,32,32),(1,16,1,1)                  (1,16,32,32)           0/0/0                    16           Mul:Mul_11      
+D RKNN: [15:44:26.322] 11   Conv               INT8     NPU    (1,16,32,32),(16,16,1,1),(16)            (1,16,32,32)           1407/4096/4096           16           Conv:Conv_12    
+D RKNN: [15:44:26.322] 12   ConvRelu           INT8     NPU    (1,16,32,32),(72,16,1,1),(72)            (1,72,32,32)           4238/12288/12288         17           Conv:Conv_13    
+D RKNN: [15:44:26.322] 13   ConvRelu           INT8     NPU    (1,72,32,32),(1,72,3,3),(72)             (1,72,16,16)           4400/4608/4608           81           Conv:Conv_15    
+D RKNN: [15:44:26.322] 14   Conv               INT8     NPU    (1,72,16,16),(24,72,1,1),(24)            (1,24,16,16)           1297/1024/1297           21           Conv:Conv_17    
+D RKNN: [15:44:26.322] 15   ConvRelu           INT8     NPU    (1,24,16,16),(88,24,1,1),(88)            (1,88,16,16)           1508/3072/3072           10           Conv:Conv_18    
+D RKNN: [15:44:26.322] 16   ConvRelu           INT8     NPU    (1,88,16,16),(1,88,3,3),(88)             (1,88,16,16)           2155/4608/4608           25           Conv:Conv_20    
+D RKNN: [15:44:26.322] 17   ConvAdd            INT8     NPU    (1,88,16,16),(24,88,1,1),(24),...        (1,24,16,16)           1840/1024/1840           34           Conv:Conv_22_ConvAdd
+D RKNN: [15:44:26.322] 18   ConvHardSwish      INT8     NPU    (1,24,16,16),(96,24,1,1),(96)            (1,96,16,16)           1548/3072/3072           11           Conv:Conv_24    
+D RKNN: [15:44:26.322] 19   Conv               INT8     NPU    (1,96,16,16),(1,96,5,5),(96)             (1,96,8,8)             1444/3200/3200           27           Conv:Conv_26    
+D RKNN: [15:44:26.322] 20   Conv               INT8     NPU    (1,96,8,8),(1,96,7,7),(96)               (1,96,2,2)             519/1568/1568            11           Conv:GlobalAveragePool_27_2conv0
+D RKNN: [15:44:26.322] 21   Conv               INT8     NPU    (1,96,2,2),(1,96,2,2),(96)               (1,96,1,1)             80/128/128               1            Conv:GlobalAveragePool_27_2conv1
+D RKNN: [15:44:26.322] 22   ConvRelu           INT8     NPU    (1,96,1,1),(24,96,1,1),(24)              (1,24,1,1)             114/64/114               2            Conv:Gemm_29#2  
+D RKNN: [15:44:26.322] 23   Conv               INT8     NPU    (1,24,1,1),(96,24,1,1),(96)              (1,96,1,1)             168/192/192              3            Conv:Gemm_31#2  
+D RKNN: [15:44:26.322] 24   Reshape            INT8     NPU    (1,96,1,1),(2)                           (1,96)                 0/0/0                    0            Reshape:258_mm_tp_rs
+D RKNN: [15:44:26.322] 25   HardSigmoid        INT8     NPU    (1,96)                                   (1,96)                 0/0/0                    0            HardSigmoid:HardSigmoid_32
+D RKNN: [15:44:26.322] 26   Reshape            INT8     NPU    (1,96),(4)                               (1,96,1,1)             0/0/0                    0            Reshape:Reshape_33
+D RKNN: [15:44:26.322] 27   Mul                INT8     NPU    (1,96,8,8),(1,96,1,1)                    (1,96,8,8)             0/0/0                    6            Mul:Mul_34      
+D RKNN: [15:44:26.322] 28   HardSwish          INT8     NPU    (1,96,8,8)                               (1,96,8,8)             0/0/0                    6            HardSwish:HardSwish_35
+D RKNN: [15:44:26.322] 29   Conv               INT8     NPU    (1,96,8,8),(40,96,1,1),(40)              (1,40,8,8)             574/512/574              10           Conv:Conv_36    
+D RKNN: [15:44:26.322] 30   ConvHardSwish      INT8     NPU    (1,40,8,8),(240,40,1,1),(240)            (1,240,8,8)            1272/2048/2048           14           Conv:Conv_37    
+D RKNN: [15:44:26.322] 31   Conv               INT8     NPU    (1,240,8,8),(1,240,5,5),(240)            (1,240,8,8)            1656/6400/6400           23           Conv:Conv_39    
+D RKNN: [15:44:26.322] 32   Conv               INT8     NPU    (1,240,8,8),(1,240,7,7),(240)            (1,240,2,2)            1307/3136/3136           29           Conv:GlobalAveragePool_40_2conv0
+D RKNN: [15:44:26.322] 33   Conv               INT8     NPU    (1,240,2,2),(1,240,2,2),(240)            (1,240,1,1)            181/256/256              3            Conv:GlobalAveragePool_40_2conv1
+D RKNN: [15:44:26.322] 34   ConvRelu           INT8     NPU    (1,240,1,1),(64,240,1,1),(64)            (1,64,1,1)             684/256/684              15           Conv:Gemm_42#2  
+D RKNN: [15:44:26.322] 35   Conv               INT8     NPU    (1,64,1,1),(240,64,1,1),(240)            (1,240,1,1)            749/512/749              17           Conv:Gemm_44#2  
+D RKNN: [15:44:26.322] 36   Reshape            INT8     NPU    (1,240,1,1),(2)                          (1,240)                0/0/0                    0            Reshape:292_mm_tp_rs
+D RKNN: [15:44:26.322] 37   HardSigmoid        INT8     NPU    (1,240)                                  (1,240)                0/0/0                    0            HardSigmoid:HardSigmoid_45
+D RKNN: [15:44:26.322] 38   Reshape            INT8     NPU    (1,240),(4)                              (1,240,1,1)            0/0/0                    0            Reshape:Reshape_46
+D RKNN: [15:44:26.322] 39   Mul                INT8     NPU    (1,240,8,8),(1,240,1,1)                  (1,240,8,8)            0/0/0                    15           Mul:Mul_47      
+D RKNN: [15:44:26.322] 40   HardSwish          INT8     NPU    (1,240,8,8)                              (1,240,8,8)            0/0/0                    15           HardSwish:HardSwish_48
+D RKNN: [15:44:26.322] 41   ConvAdd            INT8     NPU    (1,240,8,8),(40,240,1,1),(40),...        (1,40,8,8)             1337/1024/1337           27           Conv:Conv_49_ConvAdd
+D RKNN: [15:44:26.322] 42   ConvHardSwish      INT8     NPU    (1,40,8,8),(240,40,1,1),(240)            (1,240,8,8)            1272/2048/2048           14           Conv:Conv_51    
+D RKNN: [15:44:26.322] 43   Conv               INT8     NPU    (1,240,8,8),(1,240,5,5),(240)            (1,240,8,8)            1656/6400/6400           23           Conv:Conv_53    
+D RKNN: [15:44:26.322] 44   Conv               INT8     NPU    (1,240,8,8),(1,240,7,7),(240)            (1,240,2,2)            1307/3136/3136           29           Conv:GlobalAveragePool_54_2conv0
+D RKNN: [15:44:26.322] 45   Conv               INT8     NPU    (1,240,2,2),(1,240,2,2),(240)            (1,240,1,1)            181/256/256              3            Conv:GlobalAveragePool_54_2conv1
+D RKNN: [15:44:26.322] 46   ConvRelu           INT8     NPU    (1,240,1,1),(64,240,1,1),(64)            (1,64,1,1)             684/256/684              15           Conv:Gemm_56#2  
+D RKNN: [15:44:26.322] 47   Conv               INT8     NPU    (1,64,1,1),(240,64,1,1),(240)            (1,240,1,1)            749/512/749              17           Conv:Gemm_58#2  
+D RKNN: [15:44:26.322] 48   Reshape            INT8     NPU    (1,240,1,1),(2)                          (1,240)                0/0/0                    0            Reshape:327_mm_tp_rs
+D RKNN: [15:44:26.322] 49   HardSigmoid        INT8     NPU    (1,240)                                  (1,240)                0/0/0                    0            HardSigmoid:HardSigmoid_59
+D RKNN: [15:44:26.322] 50   Reshape            INT8     NPU    (1,240),(4)                              (1,240,1,1)            0/0/0                    0            Reshape:Reshape_60
+D RKNN: [15:44:26.322] 51   Mul                INT8     NPU    (1,240,8,8),(1,240,1,1)                  (1,240,8,8)            0/0/0                    15           Mul:Mul_61      
+D RKNN: [15:44:26.322] 52   HardSwish          INT8     NPU    (1,240,8,8)                              (1,240,8,8)            0/0/0                    15           HardSwish:HardSwish_62
+D RKNN: [15:44:26.322] 53   ConvAdd            INT8     NPU    (1,240,8,8),(40,240,1,1),(40),...        (1,40,8,8)             1337/1024/1337           27           Conv:Conv_63_ConvAdd
+D RKNN: [15:44:26.322] 54   ConvHardSwish      INT8     NPU    (1,40,8,8),(120,40,1,1),(120)            (1,120,8,8)            723/1024/1024            8            Conv:Conv_65    
+D RKNN: [15:44:26.322] 55   Conv               INT8     NPU    (1,120,8,8),(1,120,5,5),(120)            (1,120,8,8)            872/3200/3200            12           Conv:Conv_67    
+D RKNN: [15:44:26.322] 56   Conv               INT8     NPU    (1,120,8,8),(1,120,7,7),(120)            (1,120,2,2)            677/1568/1568            15           Conv:GlobalAveragePool_68_2conv0
+D RKNN: [15:44:26.322] 57   Conv               INT8     NPU    (1,120,2,2),(1,120,2,2),(120)            (1,120,1,1)            92/128/128               2            Conv:GlobalAveragePool_68_2conv1
+D RKNN: [15:44:26.322] 58   ConvRelu           INT8     NPU    (1,120,1,1),(32,120,1,1),(32)            (1,32,1,1)             191/64/191               4            Conv:Gemm_70#2  
+D RKNN: [15:44:26.322] 59   Conv               INT8     NPU    (1,32,1,1),(120,32,1,1),(120)            (1,120,1,1)            213/256/256              4            Conv:Gemm_72#2  
+D RKNN: [15:44:26.322] 60   Reshape            INT8     CPU    (1,120,1,1),(2)                          (1,120)                0/0/0                    0            Reshape:362_mm_tp_rs
+D RKNN: [15:44:26.322] 61   HardSigmoid        INT8     NPU    (1,120)                                  (1,120)                0/0/0                    0            HardSigmoid:HardSigmoid_73
+D RKNN: [15:44:26.322] 62   Reshape            INT8     NPU    (1,120),(4)                              (1,120,1,1)            0/0/0                    0            Reshape:Reshape_74
+D RKNN: [15:44:26.322] 63   Mul                INT8     NPU    (1,120,8,8),(1,120,1,1)                  (1,120,8,8)            0/0/0                    8            Mul:Mul_75      
+D RKNN: [15:44:26.322] 64   HardSwish          INT8     NPU    (1,120,8,8)                              (1,120,8,8)            0/0/0                    8            HardSwish:HardSwish_76
+D RKNN: [15:44:26.322] 65   Conv               INT8     NPU    (1,120,8,8),(48,120,1,1),(48)            (1,48,8,8)             742/512/742              14           Conv:Conv_77    
+D RKNN: [15:44:26.322] 66   ConvHardSwish      INT8     NPU    (1,48,8,8),(144,48,1,1),(144)            (1,144,8,8)            866/1280/1280            11           Conv:Conv_78    
+D RKNN: [15:44:26.322] 67   Conv               INT8     NPU    (1,144,8,8),(1,144,5,5),(144)            (1,144,8,8)            997/4800/4800            14           Conv:Conv_80    
+D RKNN: [15:44:26.322] 68   Conv               INT8     NPU    (1,144,8,8),(1,144,7,7),(144)            (1,144,2,2)            778/2352/2352            17           Conv:GlobalAveragePool_81_2conv0
+D RKNN: [15:44:26.322] 69   Conv               INT8     NPU    (1,144,2,2),(1,144,2,2),(144)            (1,144,1,1)            120/192/192              2            Conv:GlobalAveragePool_81_2conv1
+D RKNN: [15:44:26.322] 70   ConvRelu           INT8     NPU    (1,144,1,1),(40,144,1,1),(40)            (1,40,1,1)             274/160/274              6            Conv:Gemm_83#2  
+D RKNN: [15:44:26.322] 71   Conv               INT8     NPU    (1,40,1,1),(144,40,1,1),(144)            (1,144,1,1)            306/320/320              6            Conv:Gemm_85#2  
+D RKNN: [15:44:26.322] 72   Reshape            INT8     NPU    (1,144,1,1),(2)                          (1,144)                0/0/0                    0            Reshape:396_mm_tp_rs
+D RKNN: [15:44:26.322] 73   HardSigmoid        INT8     NPU    (1,144)                                  (1,144)                0/0/0                    0            HardSigmoid:HardSigmoid_86
+D RKNN: [15:44:26.322] 74   Reshape            INT8     NPU    (1,144),(4)                              (1,144,1,1)            0/0/0                    0            Reshape:Reshape_87
+D RKNN: [15:44:26.322] 75   Mul                INT8     NPU    (1,144,8,8),(1,144,1,1)                  (1,144,8,8)            0/0/0                    9            Mul:Mul_88      
+D RKNN: [15:44:26.322] 76   HardSwish          INT8     NPU    (1,144,8,8)                              (1,144,8,8)            0/0/0                    9            HardSwish:HardSwish_89
+D RKNN: [15:44:26.322] 77   ConvAdd            INT8     NPU    (1,144,8,8),(48,144,1,1),(48),...        (1,48,8,8)             964/640/964              19           Conv:Conv_90_ConvAdd
+D RKNN: [15:44:26.322] 78   ConvHardSwish      INT8     NPU    (1,48,8,8),(288,48,1,1),(288)            (1,288,8,8)            1591/2304/2304           18           Conv:Conv_92    
+D RKNN: [15:44:26.322] 79   Conv               INT8     NPU    (1,288,8,8),(1,288,5,5),(288)            (1,288,8,8)            1972/8000/8000           27           Conv:Conv_94    
+D RKNN: [15:44:26.322] 80   Conv               INT8     NPU    (1,288,8,8),(1,288,7,7),(288)            (1,288,2,2)            1533/3920/3920           34           Conv:GlobalAveragePool_95_2conv0
+D RKNN: [15:44:26.322] 81   Conv               INT8     NPU    (1,288,2,2),(1,288,2,2),(288)            (1,288,1,1)            218/320/320              4            Conv:GlobalAveragePool_95_2conv1
+D RKNN: [15:44:26.322] 82   ConvRelu           INT8     NPU    (1,288,1,1),(72,288,1,1),(72)            (1,72,1,1)             925/432/925              21           Conv:Gemm_97#2  
+D RKNN: [15:44:26.322] 83   Conv               INT8     NPU    (1,72,1,1),(288,72,1,1),(288)            (1,288,1,1)            990/576/990              22           Conv:Gemm_99#2  
+D RKNN: [15:44:26.322] 84   Reshape            INT8     NPU    (1,288,1,1),(2)                          (1,288)                0/0/0                    0            Reshape:431_mm_tp_rs
+D RKNN: [15:44:26.322] 85   HardSigmoid        INT8     NPU    (1,288)                                  (1,288)                0/0/0                    0            HardSigmoid:HardSigmoid_100
+D RKNN: [15:44:26.322] 86   Reshape            INT8     NPU    (1,288),(4)                              (1,288,1,1)            0/0/0                    0            Reshape:Reshape_101
+D RKNN: [15:44:26.322] 87   Mul                INT8     NPU    (1,288,8,8),(1,288,1,1)                  (1,288,8,8)            0/0/0                    18           Mul:Mul_102     
+D RKNN: [15:44:26.322] 88   HardSwish          INT8     NPU    (1,288,8,8)                              (1,288,8,8)            0/0/0                    18           HardSwish:HardSwish_103
+D RKNN: [15:44:26.322] 89   Conv               INT8     NPU    (1,288,8,8),(96,288,1,1),(96)            (1,96,8,8)             2241/1728/2241           45           Conv:Conv_104   
+D RKNN: [15:44:26.322] 90   OutputOperator     INT8     CPU    (1,96,8,8)                               \                      0/0/0                    6            OutputOperator:output
+D RKNN: [15:44:26.322] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.322] <<<<<<<< end: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [15:44:26.323] >>>>>> start: rknn::RKNNModelExportPass
+D RKNN: [15:44:26.323] Export RKNN model to /tmp/tmpaikr7xcj/check.rknn
+D RKNN: [15:44:26.324] <<<<<<<< end: rknn::RKNNModelExportPass
+D RKNN: [15:44:26.324] >>>>>> start: rknn::RKNNMemStatisticsPass
+D RKNN: [15:44:26.325] --------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.325]                                             Feature Tensor Information Table                                   
+D RKNN: [15:44:26.325] ----------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] ID  User           Tensor                      DataType  DataFormat   OrigShape     NativeShape     |     [Start       End)       Size
+D RKNN: [15:44:26.325] ----------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] 1   ConvHardSwish  input                       INT8      NC1HWC2      (1,3,127,127) (1,1,127,127,3) | 0x00000000 0x0000be80 0x0000be80
+D RKNN: [15:44:26.325] 2   ConvRelu       193                         INT8      NC1HWC2      (1,16,64,64)  (1,2,64,64,16)  | 0x0000be80 0x0002be80 0x00020000
+D RKNN: [15:44:26.325] 3   Conv           196                         INT8      NC1HWC2      (1,16,32,32)  (1,4,32,32,16)  | 0x0002be80*0x0003be80 0x00010000
+D RKNN: [15:44:26.325] 4   Conv           GlobalAveragePool_4_2conv0  INT8      NC1HWC2      (1,16,5,5)    (1,4,5,5,16)    | 0x00000000 0x00000700 0x00000700
+D RKNN: [15:44:26.325] 5   ConvRelu       199                         INT8      NC1HWC2      (1,16,1,1)    (1,4,1,1,16)    | 0x00000700 0x00000740 0x00000040
+D RKNN: [15:44:26.325] 6   Conv           207-rs                      INT8      NC1HWC2      (1,8,1,1)     (1,2,1,1,16)    | 0x00000000 0x00000020 0x00000020
+D RKNN: [15:44:26.325] 7   Reshape        208_mm                      INT8      NC1HWC2      (1,16,1,1)    (1,2,1,1,16)    | 0x00000040 0x00000060 0x00000020
+D RKNN: [15:44:26.325] 7   Reshape        208_mm_exSecondary          INT8      NC1HWC2      (1,16,1,1)    (1,1,1,1,16)    | 0x00000000 0x00000010 0x00000010
+D RKNN: [15:44:26.325] 8   HardSigmoid    208                         INT8      UNDEFINED    (1,16)        (1,16)          | 0x00000040 0x00000060 0x00000020
+D RKNN: [15:44:26.325] 9   Reshape        209                         INT8      UNDEFINED    (1,16)        (1,16)          | 0x00000080 0x00000180 0x00000100
+D RKNN: [15:44:26.325] 9   Reshape        209_exSecondary             INT8      NC1HWC2      (1,16)        (1,4,1,1,16)    | 0x00000000 0x00000040 0x00000040
+D RKNN: [15:44:26.325] 10  Mul            196                         INT8      NC1HWC2      (1,16,32,32)  (1,4,32,32,16)  | 0x0002be80*0x0003be80 0x00010000
+D RKNN: [15:44:26.325] 10  Mul            221                         INT8      NC1HWC2      (1,16,1,1)    (1,16,1,1,16)   | 0x00000080 0x00000180 0x00000100
+D RKNN: [15:44:26.325] 11  Conv           222                         INT8      NC1HWC2      (1,16,32,32)  (1,1,32,32,16)  | 0x00000180 0x00004180 0x00004000
+D RKNN: [15:44:26.325] 12  ConvRelu       455                         INT8      NC1HWC2      (1,16,32,32)  (1,2,32,32,16)  | 0x00004180 0x0000c180 0x00008000
+D RKNN: [15:44:26.325] 13  ConvRelu       227                         INT8      NC1HWC2      (1,72,32,32)  (1,6,32,32,16)  | 0x0000c180 0x00024180 0x00018000
+D RKNN: [15:44:26.325] 14  Conv           230                         INT8      NC1HWC2      (1,72,16,16)  (1,8,16,16,16)  | 0x00000000 0x00008000 0x00008000
+D RKNN: [15:44:26.325] 15  ConvRelu       464                         INT8      NC1HWC2      (1,24,16,16)  (1,2,16,16,16)  | 0x00008000 0x0000a000 0x00002000
+D RKNN: [15:44:26.325] 16  ConvRelu       235                         INT8      NC1HWC2      (1,88,16,16)  (1,6,16,16,16)  | 0x00000000 0x00006000 0x00006000
+D RKNN: [15:44:26.325] 17  ConvAdd        238                         INT8      NC1HWC2      (1,88,16,16)  (1,8,16,16,16)  | 0x0000a000 0x00012000 0x00008000
+D RKNN: [15:44:26.325] 17  ConvAdd        464                         INT8      NC1HWC2      (1,24,16,16)  (1,2,16,16,16)  | 0x00008000 0x0000a000 0x00002000
+D RKNN: [15:44:26.325] 18  ConvHardSwish  241                         INT8      NC1HWC2      (1,24,16,16)  (1,2,16,16,16)  | 0x00000000 0x00002000 0x00002000
+D RKNN: [15:44:26.325] 19  Conv           244                         INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)  | 0x00002000 0x00008000 0x00006000
+D RKNN: [15:44:26.325] 20  Conv           479                         INT8      NC1HWC2      (1,96,8,8)    (1,8,8,8,16)    | 0x00000000 0x00002000 0x00002000
+D RKNN: [15:44:26.325] 21  Conv           GlobalAveragePool_27_2conv0 INT8      NC1HWC2      (1,96,2,2)    (1,8,2,2,16)    | 0x00002000 0x00002200 0x00000200
+D RKNN: [15:44:26.325] 22  ConvRelu       249                         INT8      NC1HWC2      (1,96,1,1)    (1,8,1,1,16)    | 0x00002200 0x00002280 0x00000080
+D RKNN: [15:44:26.325] 23  Conv           257-rs                      INT8      NC1HWC2      (1,24,1,1)    (1,2,1,1,16)    | 0x00002000 0x00002020 0x00000020
+D RKNN: [15:44:26.325] 24  Reshape        258_mm                      INT8      NC1HWC2      (1,96,1,1)    (1,6,1,1,16)    | 0x00002040 0x000020a0 0x00000060
+D RKNN: [15:44:26.325] 24  Reshape        258_mm_exSecondary          INT8      NC1HWC2      (1,96,1,1)    (1,6,1,1,16)    | 0x000020c0 0x00002120 0x00000060
+D RKNN: [15:44:26.325] 25  HardSigmoid    258                         INT8      UNDEFINED    (1,96)        (1,96)          | 0x00002040 0x000020a0 0x00000060
+D RKNN: [15:44:26.325] 26  Reshape        259                         INT8      UNDEFINED    (1,96)        (1,96)          | 0x000020c0 0x000022c0 0x00000200
+D RKNN: [15:44:26.325] 26  Reshape        259_exSecondary             INT8      NC1HWC2      (1,96)        (1,8,1,1,16)    | 0x00002000 0x00002080 0x00000080
+D RKNN: [15:44:26.325] 27  Mul            479                         INT8      NC1HWC2      (1,96,8,8)    (1,8,8,8,16)    | 0x00000000 0x00002000 0x00002000
+D RKNN: [15:44:26.325] 27  Mul            271                         INT8      NC1HWC2      (1,96,1,1)    (1,32,1,1,16)   | 0x000020c0 0x000022c0 0x00000200
+D RKNN: [15:44:26.325] 28  HardSwish      272                         INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)    | 0x000022c0 0x00003ac0 0x00001800
+D RKNN: [15:44:26.325] 29  Conv           273                         INT8      NC1HWC2      (1,96,8,8)    (1,24,8,8,16)   | 0x00003ac0 0x00009ac0 0x00006000
+D RKNN: [15:44:26.325] 30  ConvHardSwish  482                         INT8      NC1HWC2      (1,40,8,8)    (1,4,8,8,16)    | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:26.325] 31  Conv           278                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00001000 0x00005000 0x00004000
+D RKNN: [15:44:26.325] 32  Conv           488                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00005000 0x00009000 0x00004000
+D RKNN: [15:44:26.325] 33  Conv           GlobalAveragePool_40_2conv0 INT8      NC1HWC2      (1,240,2,2)   (1,16,2,2,16)   | 0x00001000 0x00001400 0x00000400
+D RKNN: [15:44:26.325] 34  ConvRelu       283                         INT8      NC1HWC2      (1,240,1,1)   (1,16,1,1,16)   | 0x00001400 0x00001500 0x00000100
+D RKNN: [15:44:26.325] 35  Conv           291-rs                      INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)    | 0x00001000 0x00001040 0x00000040
+D RKNN: [15:44:26.325] 36  Reshape        292_mm                      INT8      NC1HWC2      (1,240,1,1)   (1,16,1,1,16)   | 0x00001040 0x00001140 0x00000100
+D RKNN: [15:44:26.325] 36  Reshape        292_mm_exSecondary          INT8      NC1HWC2      (1,240,1,1)   (1,15,1,1,16)   | 0x00001140 0x00001230 0x000000f0
+D RKNN: [15:44:26.325] 37  HardSigmoid    292                         INT8      UNDEFINED    (1,240)       (1,240)         | 0x00001040 0x00001140 0x00000100
+D RKNN: [15:44:26.325] 38  Reshape        293                         INT8      UNDEFINED    (1,240)       (1,240)         | 0x00001140 0x00001540 0x00000400
+D RKNN: [15:44:26.325] 38  Reshape        293_exSecondary             INT8      NC1HWC2      (1,240)       (1,16,1,1,16)   | 0x00001000 0x00001100 0x00000100
+D RKNN: [15:44:26.325] 39  Mul            488                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00005000 0x00009000 0x00004000
+D RKNN: [15:44:26.325] 39  Mul            305                         INT8      NC1HWC2      (1,240,1,1)   (1,64,1,1,16)   | 0x00001140 0x00001540 0x00000400
+D RKNN: [15:44:26.325] 40  HardSwish      306                         INT8      NC1HWC2      (1,240,8,8)   (1,15,8,8,16)   | 0x00009000 0x0000cc00 0x00003c00
+D RKNN: [15:44:26.325] 41  ConvAdd        307                         INT8      NC1HWC2      (1,240,8,8)   (1,60,8,8,16)   | 0x0000cc00 0x0001bc00 0x0000f000
+D RKNN: [15:44:26.325] 41  ConvAdd        482                         INT8      NC1HWC2      (1,40,8,8)    (1,4,8,8,16)    | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:26.325] 42  ConvHardSwish  310                         INT8      NC1HWC2      (1,40,8,8)    (1,4,8,8,16)    | 0x00001000 0x00002000 0x00001000
+D RKNN: [15:44:26.325] 43  Conv           313                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00002000 0x00006000 0x00004000
+D RKNN: [15:44:26.325] 44  Conv           497                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00006000 0x0000a000 0x00004000
+D RKNN: [15:44:26.325] 45  Conv           GlobalAveragePool_54_2conv0 INT8      NC1HWC2      (1,240,2,2)   (1,16,2,2,16)   | 0x00000000 0x00000400 0x00000400
+D RKNN: [15:44:26.325] 46  ConvRelu       318                         INT8      NC1HWC2      (1,240,1,1)   (1,16,1,1,16)   | 0x00000400 0x00000500 0x00000100
+D RKNN: [15:44:26.325] 47  Conv           326-rs                      INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)    | 0x00000000 0x00000040 0x00000040
+D RKNN: [15:44:26.325] 48  Reshape        327_mm                      INT8      NC1HWC2      (1,240,1,1)   (1,16,1,1,16)   | 0x00000040 0x00000140 0x00000100
+D RKNN: [15:44:26.325] 48  Reshape        327_mm_exSecondary          INT8      NC1HWC2      (1,240,1,1)   (1,15,1,1,16)   | 0x00000140 0x00000230 0x000000f0
+D RKNN: [15:44:26.325] 49  HardSigmoid    327                         INT8      UNDEFINED    (1,240)       (1,240)         | 0x00000040 0x00000140 0x00000100
+D RKNN: [15:44:26.325] 50  Reshape        328                         INT8      UNDEFINED    (1,240)       (1,240)         | 0x00000140 0x00000540 0x00000400
+D RKNN: [15:44:26.325] 50  Reshape        328_exSecondary             INT8      NC1HWC2      (1,240)       (1,16,1,1,16)   | 0x00000000 0x00000100 0x00000100
+D RKNN: [15:44:26.325] 51  Mul            497                         INT8      NC1HWC2      (1,240,8,8)   (1,16,8,8,16)   | 0x00006000 0x0000a000 0x00004000
+D RKNN: [15:44:26.325] 51  Mul            340                         INT8      NC1HWC2      (1,240,1,1)   (1,64,1,1,16)   | 0x00000140 0x00000540 0x00000400
+D RKNN: [15:44:26.325] 52  HardSwish      341                         INT8      NC1HWC2      (1,240,8,8)   (1,15,8,8,16)   | 0x00002000 0x00005c00 0x00003c00
+D RKNN: [15:44:26.325] 53  ConvAdd        342                         INT8      NC1HWC2      (1,240,8,8)   (1,60,8,8,16)   | 0x00005c00 0x00014c00 0x0000f000
+D RKNN: [15:44:26.325] 53  ConvAdd        310                         INT8      NC1HWC2      (1,40,8,8)    (1,4,8,8,16)    | 0x00001000 0x00002000 0x00001000
+D RKNN: [15:44:26.325] 54  ConvHardSwish  345                         INT8      NC1HWC2      (1,40,8,8)    (1,4,8,8,16)    | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:26.325] 55  Conv           348                         INT8      NC1HWC2      (1,120,8,8)   (1,8,8,8,16)    | 0x00001000 0x00003000 0x00002000
+D RKNN: [15:44:26.325] 56  Conv           506                         INT8      NC1HWC2      (1,120,8,8)   (1,8,8,8,16)    | 0x00003000 0x00005000 0x00002000
+D RKNN: [15:44:26.325] 57  Conv           GlobalAveragePool_68_2conv0 INT8      NC1HWC2      (1,120,2,2)   (1,8,2,2,16)    | 0x00000000 0x00000200 0x00000200
+D RKNN: [15:44:26.325] 58  ConvRelu       353                         INT8      NC1HWC2      (1,120,1,1)   (1,8,1,1,16)    | 0x00000200 0x00000280 0x00000080
+D RKNN: [15:44:26.325] 59  Conv           361-rs                      INT8      NC1HWC2      (1,32,1,1)    (1,2,1,1,16)    | 0x00000000 0x00000020 0x00000020
+D RKNN: [15:44:26.325] 60  Reshape        362_mm                      INT8      NC1HWC2      (1,120,1,1)   (1,8,1,1,16)    | 0x00000040 0x000000c0 0x00000080
+D RKNN: [15:44:26.325] 61  HardSigmoid    362                         INT8      UNDEFINED    (1,120)       (1,120)         | 0x000000c0 0x00000140 0x00000080
+D RKNN: [15:44:26.325] 62  Reshape        363                         INT8      UNDEFINED    (1,120)       (1,120)         | 0x00000140 0x00000340 0x00000200
+D RKNN: [15:44:26.325] 62  Reshape        363_exSecondary             INT8      NC1HWC2      (1,120)       (1,8,1,1,16)    | 0x00000000 0x00000080 0x00000080
+D RKNN: [15:44:26.325] 63  Mul            506                         INT8      NC1HWC2      (1,120,8,8)   (1,8,8,8,16)    | 0x00003000 0x00005000 0x00002000
+D RKNN: [15:44:26.325] 63  Mul            375                         INT8      NC1HWC2      (1,120,1,1)   (1,32,1,1,16)   | 0x00000140 0x00000340 0x00000200
+D RKNN: [15:44:26.325] 64  HardSwish      376                         INT8      NC1HWC2      (1,120,8,8)   (1,8,8,8,16)    | 0x00000340 0x00002340 0x00002000
+D RKNN: [15:44:26.325] 65  Conv           377                         INT8      NC1HWC2      (1,120,8,8)   (1,32,8,8,16)   | 0x00002340 0x0000a340 0x00008000
+D RKNN: [15:44:26.325] 66  ConvHardSwish  509                         INT8      NC1HWC2      (1,48,8,8)    (1,4,8,8,16)    | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:26.325] 67  Conv           382                         INT8      NC1HWC2      (1,144,8,8)   (1,10,8,8,16)   | 0x00001000 0x00003800 0x00002800
+D RKNN: [15:44:26.325] 68  Conv           515                         INT8      NC1HWC2      (1,144,8,8)   (1,12,8,8,16)   | 0x00003800 0x00006800 0x00003000
+D RKNN: [15:44:26.325] 69  Conv           GlobalAveragePool_81_2conv0 INT8      NC1HWC2      (1,144,2,2)   (1,12,2,2,16)   | 0x00001000 0x00001300 0x00000300
+D RKNN: [15:44:26.325] 70  ConvRelu       387                         INT8      NC1HWC2      (1,144,1,1)   (1,12,1,1,16)   | 0x00001300 0x000013c0 0x000000c0
+D RKNN: [15:44:26.325] 71  Conv           395-rs                      INT8      NC1HWC2      (1,40,1,1)    (1,4,1,1,16)    | 0x00001000 0x00001040 0x00000040
+D RKNN: [15:44:26.325] 72  Reshape        396_mm                      INT8      NC1HWC2      (1,144,1,1)   (1,10,1,1,16)   | 0x00001040 0x000010e0 0x000000a0
+D RKNN: [15:44:26.325] 72  Reshape        396_mm_exSecondary          INT8      NC1HWC2      (1,144,1,1)   (1,9,1,1,16)    | 0x00001100 0x00001190 0x00000090
+D RKNN: [15:44:26.325] 73  HardSigmoid    396                         INT8      UNDEFINED    (1,144)       (1,144)         | 0x00001040 0x000010e0 0x000000a0
+D RKNN: [15:44:26.325] 74  Reshape        397                         INT8      UNDEFINED    (1,144)       (1,144)         | 0x00001100 0x00001400 0x00000300
+D RKNN: [15:44:26.325] 74  Reshape        397_exSecondary             INT8      NC1HWC2      (1,144)       (1,12,1,1,16)   | 0x00001000 0x000010c0 0x000000c0
+D RKNN: [15:44:26.325] 75  Mul            515                         INT8      NC1HWC2      (1,144,8,8)   (1,12,8,8,16)   | 0x00003800 0x00006800 0x00003000
+D RKNN: [15:44:26.325] 75  Mul            409                         INT8      NC1HWC2      (1,144,1,1)   (1,48,1,1,16)   | 0x00001100 0x00001400 0x00000300
+D RKNN: [15:44:26.325] 76  HardSwish      410                         INT8      NC1HWC2      (1,144,8,8)   (1,9,8,8,16)    | 0x00001400 0x00003800 0x00002400
+D RKNN: [15:44:26.325] 77  ConvAdd        411                         INT8      NC1HWC2      (1,144,8,8)   (1,36,8,8,16)   | 0x00003800 0x0000c800 0x00009000
+D RKNN: [15:44:26.325] 77  ConvAdd        509                         INT8      NC1HWC2      (1,48,8,8)    (1,4,8,8,16)    | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:26.325] 78  ConvHardSwish  414                         INT8      NC1HWC2      (1,48,8,8)    (1,4,8,8,16)    | 0x00001000 0x00002000 0x00001000
+D RKNN: [15:44:26.325] 79  Conv           417                         INT8      NC1HWC2      (1,288,8,8)   (1,18,8,8,16)   | 0x00002000 0x00006800 0x00004800
+D RKNN: [15:44:26.325] 80  Conv           524                         INT8      NC1HWC2      (1,288,8,8)   (1,20,8,8,16)   | 0x00006800 0x0000b800 0x00005000
+D RKNN: [15:44:26.325] 81  Conv           GlobalAveragePool_95_2conv0 INT8      NC1HWC2      (1,288,2,2)   (1,20,2,2,16)   | 0x00000000 0x00000500 0x00000500
+D RKNN: [15:44:26.325] 82  ConvRelu       422                         INT8      NC1HWC2      (1,288,1,1)   (1,20,1,1,16)   | 0x00000500 0x00000640 0x00000140
+D RKNN: [15:44:26.325] 83  Conv           430-rs                      INT8      NC1HWC2      (1,72,1,1)    (1,6,1,1,16)    | 0x00000000 0x00000060 0x00000060
+D RKNN: [15:44:26.325] 84  Reshape        431_mm                      INT8      NC1HWC2      (1,288,1,1)   (1,18,1,1,16)   | 0x00000080 0x000001a0 0x00000120
+D RKNN: [15:44:26.325] 84  Reshape        431_mm_exSecondary          INT8      NC1HWC2      (1,288,1,1)   (1,18,1,1,16)   | 0x000001c0 0x000002e0 0x00000120
+D RKNN: [15:44:26.325] 85  HardSigmoid    431                         INT8      UNDEFINED    (1,288)       (1,288)         | 0x00000080 0x000001a0 0x00000120
+D RKNN: [15:44:26.325] 86  Reshape        432                         INT8      UNDEFINED    (1,288)       (1,288)         | 0x000001c0 0x000006c0 0x00000500
+D RKNN: [15:44:26.325] 86  Reshape        432_exSecondary             INT8      NC1HWC2      (1,288)       (1,20,1,1,16)   | 0x00000000 0x00000140 0x00000140
+D RKNN: [15:44:26.325] 87  Mul            524                         INT8      NC1HWC2      (1,288,8,8)   (1,20,8,8,16)   | 0x00006800 0x0000b800 0x00005000
+D RKNN: [15:44:26.325] 87  Mul            444                         INT8      NC1HWC2      (1,288,1,1)   (1,80,1,1,16)   | 0x000001c0 0x000006c0 0x00000500
+D RKNN: [15:44:26.325] 88  HardSwish      445                         INT8      NC1HWC2      (1,288,8,8)   (1,18,8,8,16)   | 0x000006c0 0x00004ec0 0x00004800
+D RKNN: [15:44:26.325] 89  Conv           446                         INT8      NC1HWC2      (1,288,8,8)   (1,72,8,8,16)   | 0x00004ec0 0x00016ec0 0x00012000
+D RKNN: [15:44:26.325] 90  OutputOperator output                      INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)    | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:26.325] ----------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] ----------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:26.325]                                    Const Tensor Information Table                       
+D RKNN: [15:44:26.325] ------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] ID  User          Tensor                         DataType  OrigShape    |     [Start       End)       Size
+D RKNN: [15:44:26.325] ------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] 1   ConvHardSwish 450                            INT8      (16,3,3,3)   | 0x00023400 0x00023d00 0x00000900
+D RKNN: [15:44:26.325] 1   ConvHardSwish 451                            INT32     (16)         | 0x00023d00 0x00023e00 0x00000100
+D RKNN: [15:44:26.325] 2   ConvRelu      453                            INT8      (1,16,3,3)   | 0x00023e00 0x00023e90 0x00000090
+D RKNN: [15:44:26.325] 2   ConvRelu      454                            INT32     (16)         | 0x00023ec0 0x000240c0 0x00000200
+D RKNN: [15:44:26.325] 3   Conv          GlobalAveragePool_4_2conv0_i1  INT8      (1,16,7,7)   | 0x00050e00 0x00051110 0x00000310
+D RKNN: [15:44:26.325] 3   Conv          GlobalAveragePool_4_2conv0_i2  INT32     (16)         | 0x00051140 0x00051340 0x00000200
+D RKNN: [15:44:26.325] 4   Conv          GlobalAveragePool_4_2conv1_i1  INT8      (1,16,5,5)   | 0x00051340 0x000514d0 0x00000190
+D RKNN: [15:44:26.325] 4   Conv          GlobalAveragePool_4_2conv1_i2  INT32     (16)         | 0x00051500 0x00051700 0x00000200
+D RKNN: [15:44:26.325] 5   ConvRelu      features.1.conv.3.fc.0.weight  INT8      (8,16,1,1)   | 0x00000000 0x00000080 0x00000080
+D RKNN: [15:44:26.325] 5   ConvRelu      features.1.conv.3.fc.0.bias    INT32     (8)          | 0x00000080 0x00000180 0x00000100
+D RKNN: [15:44:26.325] 6   Conv          features.1.conv.3.fc.2.weight  INT8      (16,8,1,1)   | 0x00000180 0x00000280 0x00000100
+D RKNN: [15:44:26.325] 6   Conv          features.1.conv.3.fc.2.bias    INT32     (16)         | 0x00000280 0x00000380 0x00000100
+D RKNN: [15:44:26.325] 7   Reshape       208_mm_tp_rs_i1                INT64     (2)          | 0x00051700 0x00051710 0x00000010
+D RKNN: [15:44:26.325] 9   Reshape       537                            INT64     (4)          | 0x00050c40 0x00050c60 0x00000020
+D RKNN: [15:44:26.325] 11  Conv          456                            INT8      (16,16,1,1)  | 0x000240c0 0x000241c0 0x00000100
+D RKNN: [15:44:26.325] 11  Conv          457                            INT32     (16)         | 0x000241c0 0x000242c0 0x00000100
+D RKNN: [15:44:26.325] 12  ConvRelu      459                            INT8      (72,16,1,1)  | 0x000242c0 0x00024740 0x00000480
+D RKNN: [15:44:26.325] 12  ConvRelu      460                            INT32     (72)         | 0x00024740 0x00024a40 0x00000300
+D RKNN: [15:44:26.325] 13  ConvRelu      462                            INT8      (1,72,3,3)   | 0x00024a40 0x00024d10 0x000002d0
+D RKNN: [15:44:26.325] 13  ConvRelu      463                            INT32     (72)         | 0x00024d40 0x00025140 0x00000400
+D RKNN: [15:44:26.325] 14  Conv          465                            INT8      (24,72,1,1)  | 0x00025140 0x000258c0 0x00000780
+D RKNN: [15:44:26.325] 14  Conv          466                            INT32     (24)         | 0x000258c0 0x000259c0 0x00000100
+D RKNN: [15:44:26.325] 15  ConvRelu      468                            INT8      (88,24,1,1)  | 0x000259c0 0x000264c0 0x00000b00
+D RKNN: [15:44:26.325] 15  ConvRelu      469                            INT32     (88)         | 0x000264c0 0x000267c0 0x00000300
+D RKNN: [15:44:26.325] 16  ConvRelu      471                            INT8      (1,88,3,3)   | 0x000267c0 0x00026b20 0x00000360
+D RKNN: [15:44:26.325] 16  ConvRelu      472                            INT32     (88)         | 0x00026b40 0x00026f40 0x00000400
+D RKNN: [15:44:26.325] 17  ConvAdd       474                            INT8      (24,88,1,1)  | 0x00026f40 0x00027840 0x00000900
+D RKNN: [15:44:26.325] 17  ConvAdd       475                            INT32     (24)         | 0x00027840 0x00027940 0x00000100
+D RKNN: [15:44:26.325] 18  ConvHardSwish 477                            INT8      (96,24,1,1)  | 0x00027940 0x00028540 0x00000c00
+D RKNN: [15:44:26.325] 18  ConvHardSwish 478                            INT32     (96)         | 0x00028540 0x00028840 0x00000300
+D RKNN: [15:44:26.325] 19  Conv          480                            INT8      (1,96,5,5)   | 0x00028840 0x000291a0 0x00000960
+D RKNN: [15:44:26.325] 19  Conv          481                            INT32     (96)         | 0x000291c0 0x000295c0 0x00000400
+D RKNN: [15:44:26.325] 20  Conv          GlobalAveragePool_27_2conv0_i1 INT8      (1,96,7,7)   | 0x00051740 0x000529a0 0x00001260
+D RKNN: [15:44:26.325] 20  Conv          GlobalAveragePool_27_2conv0_i2 INT32     (96)         | 0x000529c0 0x00052dc0 0x00000400
+D RKNN: [15:44:26.325] 21  Conv          GlobalAveragePool_27_2conv1_i1 INT8      (1,96,2,2)   | 0x00052dc0 0x00052f40 0x00000180
+D RKNN: [15:44:26.325] 21  Conv          GlobalAveragePool_27_2conv1_i2 INT32     (96)         | 0x00052f40 0x00053340 0x00000400
+D RKNN: [15:44:26.325] 22  ConvRelu      features.4.conv.5.fc.0.weight  INT8      (24,96,1,1)  | 0x00000380 0x00000c80 0x00000900
+D RKNN: [15:44:26.325] 22  ConvRelu      features.4.conv.5.fc.0.bias    INT32     (24)         | 0x00000c80 0x00000d80 0x00000100
+D RKNN: [15:44:26.325] 23  Conv          features.4.conv.5.fc.2.weight  INT8      (96,24,1,1)  | 0x00000d80 0x00001980 0x00000c00
+D RKNN: [15:44:26.325] 23  Conv          features.4.conv.5.fc.2.bias    INT32     (96)         | 0x00001980 0x00001c80 0x00000300
+D RKNN: [15:44:26.325] 24  Reshape       258_mm_tp_rs_i1                INT64     (2)          | 0x00053340 0x00053350 0x00000010
+D RKNN: [15:44:26.325] 26  Reshape       545                            INT64     (4)          | 0x00050c80 0x00050ca0 0x00000020
+D RKNN: [15:44:26.325] 29  Conv          483                            INT8      (40,96,1,1)  | 0x000295c0 0x0002a4c0 0x00000f00
+D RKNN: [15:44:26.325] 29  Conv          484                            INT32     (40)         | 0x0002a4c0 0x0002a6c0 0x00000200
+D RKNN: [15:44:26.325] 30  ConvHardSwish 486                            INT8      (240,40,1,1) | 0x0002a6c0 0x0002d3c0 0x00002d00
+D RKNN: [15:44:26.325] 30  ConvHardSwish 487                            INT32     (240)        | 0x0002d3c0 0x0002dbc0 0x00000800
+D RKNN: [15:44:26.325] 31  Conv          489                            INT8      (1,240,5,5)  | 0x0002dbc0 0x0002f4c0 0x00001900
+D RKNN: [15:44:26.325] 31  Conv          490                            INT32     (240)        | 0x0002f4c0 0x0002fcc0 0x00000800
+D RKNN: [15:44:26.325] 32  Conv          GlobalAveragePool_40_2conv0_i1 INT8      (1,240,7,7)  | 0x00053380 0x00056480 0x00003100
+D RKNN: [15:44:26.325] 32  Conv          GlobalAveragePool_40_2conv0_i2 INT32     (240)        | 0x00056480 0x00056c80 0x00000800
+D RKNN: [15:44:26.325] 33  Conv          GlobalAveragePool_40_2conv1_i1 INT8      (1,240,2,2)  | 0x00056c80 0x00057080 0x00000400
+D RKNN: [15:44:26.325] 33  Conv          GlobalAveragePool_40_2conv1_i2 INT32     (240)        | 0x00057080 0x00057880 0x00000800
+D RKNN: [15:44:26.325] 34  ConvRelu      features.5.conv.5.fc.0.weight  INT8      (64,240,1,1) | 0x00001c80 0x00005880 0x00003c00
+D RKNN: [15:44:26.325] 34  ConvRelu      features.5.conv.5.fc.0.bias    INT32     (64)         | 0x00005880 0x00005a80 0x00000200
+D RKNN: [15:44:26.325] 35  Conv          features.5.conv.5.fc.2.weight  INT8      (240,64,1,1) | 0x00005a80 0x00009680 0x00003c00
+D RKNN: [15:44:26.325] 35  Conv          features.5.conv.5.fc.2.bias    INT32     (240)        | 0x00009680 0x00009e80 0x00000800
+D RKNN: [15:44:26.325] 36  Reshape       292_mm_tp_rs_i1                INT64     (2)          | 0x00057880 0x00057890 0x00000010
+D RKNN: [15:44:26.325] 38  Reshape       553                            INT64     (4)          | 0x00050cc0 0x00050ce0 0x00000020
+D RKNN: [15:44:26.325] 41  ConvAdd       492                            INT8      (40,240,1,1) | 0x0002fcc0 0x00032240 0x00002580
+D RKNN: [15:44:26.325] 41  ConvAdd       493                            INT32     (40)         | 0x00032240 0x00032440 0x00000200
+D RKNN: [15:44:26.325] 42  ConvHardSwish 495                            INT8      (240,40,1,1) | 0x00032440 0x00035140 0x00002d00
+D RKNN: [15:44:26.325] 42  ConvHardSwish 496                            INT32     (240)        | 0x00035140 0x00035940 0x00000800
+D RKNN: [15:44:26.325] 43  Conv          498                            INT8      (1,240,5,5)  | 0x00035940 0x00037240 0x00001900
+D RKNN: [15:44:26.325] 43  Conv          499                            INT32     (240)        | 0x00037240 0x00037a40 0x00000800
+D RKNN: [15:44:26.325] 44  Conv          GlobalAveragePool_54_2conv0_i1 INT8      (1,240,7,7)  | 0x000578c0 0x0005a9c0 0x00003100
+D RKNN: [15:44:26.325] 44  Conv          GlobalAveragePool_54_2conv0_i2 INT32     (240)        | 0x0005a9c0 0x0005b1c0 0x00000800
+D RKNN: [15:44:26.325] 45  Conv          GlobalAveragePool_54_2conv1_i1 INT8      (1,240,2,2)  | 0x0005b1c0 0x0005b5c0 0x00000400
+D RKNN: [15:44:26.325] 45  Conv          GlobalAveragePool_54_2conv1_i2 INT32     (240)        | 0x0005b5c0 0x0005bdc0 0x00000800
+D RKNN: [15:44:26.325] 46  ConvRelu      features.6.conv.5.fc.0.weight  INT8      (64,240,1,1) | 0x00009e80 0x0000da80 0x00003c00
+D RKNN: [15:44:26.325] 46  ConvRelu      features.6.conv.5.fc.0.bias    INT32     (64)         | 0x0000da80 0x0000dc80 0x00000200
+D RKNN: [15:44:26.325] 47  Conv          features.6.conv.5.fc.2.weight  INT8      (240,64,1,1) | 0x0000dc80 0x00011880 0x00003c00
+D RKNN: [15:44:26.325] 47  Conv          features.6.conv.5.fc.2.bias    INT32     (240)        | 0x00011880 0x00012080 0x00000800
+D RKNN: [15:44:26.325] 48  Reshape       327_mm_tp_rs_i1                INT64     (2)          | 0x0005bdc0 0x0005bdd0 0x00000010
+D RKNN: [15:44:26.325] 50  Reshape       561                            INT64     (4)          | 0x00050d00 0x00050d20 0x00000020
+D RKNN: [15:44:26.325] 53  ConvAdd       501                            INT8      (40,240,1,1) | 0x00037a40 0x00039fc0 0x00002580
+D RKNN: [15:44:26.325] 53  ConvAdd       502                            INT32     (40)         | 0x00039fc0 0x0003a1c0 0x00000200
+D RKNN: [15:44:26.325] 54  ConvHardSwish 504                            INT8      (120,40,1,1) | 0x0003a1c0 0x0003b840 0x00001680
+D RKNN: [15:44:26.325] 54  ConvHardSwish 505                            INT32     (120)        | 0x0003b840 0x0003bc40 0x00000400
+D RKNN: [15:44:26.325] 55  Conv          507                            INT8      (1,120,5,5)  | 0x0003bc40 0x0003c8c0 0x00000c80
+D RKNN: [15:44:26.325] 55  Conv          508                            INT32     (120)        | 0x0003c8c0 0x0003ccc0 0x00000400
+D RKNN: [15:44:26.325] 56  Conv          GlobalAveragePool_68_2conv0_i1 INT8      (1,120,7,7)  | 0x0005be00 0x0005d680 0x00001880
+D RKNN: [15:44:26.325] 56  Conv          GlobalAveragePool_68_2conv0_i2 INT32     (120)        | 0x0005d680 0x0005da80 0x00000400
+D RKNN: [15:44:26.325] 57  Conv          GlobalAveragePool_68_2conv1_i1 INT8      (1,120,2,2)  | 0x0005da80 0x0005dc80 0x00000200
+D RKNN: [15:44:26.325] 57  Conv          GlobalAveragePool_68_2conv1_i2 INT32     (120)        | 0x0005dc80 0x0005e080 0x00000400
+D RKNN: [15:44:26.325] 58  ConvRelu      features.7.conv.5.fc.0.weight  INT8      (32,120,1,1) | 0x00012080 0x00013080 0x00001000
+D RKNN: [15:44:26.325] 58  ConvRelu      features.7.conv.5.fc.0.bias    INT32     (32)         | 0x00013080 0x00013180 0x00000100
+D RKNN: [15:44:26.325] 59  Conv          features.7.conv.5.fc.2.weight  INT8      (120,32,1,1) | 0x00013180 0x00014080 0x00000f00
+D RKNN: [15:44:26.325] 59  Conv          features.7.conv.5.fc.2.bias    INT32     (120)        | 0x00014080 0x00014480 0x00000400
+D RKNN: [15:44:26.325] 60  Reshape       362_mm_tp_rs_i1                INT64     (2)          | 0x0005e080 0x0005e090 0x00000010
+D RKNN: [15:44:26.325] 62  Reshape       569                            INT64     (4)          | 0x00050d40 0x00050d60 0x00000020
+D RKNN: [15:44:26.325] 65  Conv          510                            INT8      (48,120,1,1) | 0x0003ccc0 0x0003e4c0 0x00001800
+D RKNN: [15:44:26.325] 65  Conv          511                            INT32     (48)         | 0x0003e4c0 0x0003e6c0 0x00000200
+D RKNN: [15:44:26.325] 66  ConvHardSwish 513                            INT8      (144,48,1,1) | 0x0003e6c0 0x000401c0 0x00001b00
+D RKNN: [15:44:26.325] 66  ConvHardSwish 514                            INT32     (144)        | 0x000401c0 0x000406c0 0x00000500
+D RKNN: [15:44:26.325] 67  Conv          516                            INT8      (1,144,5,5)  | 0x000406c0 0x000414d0 0x00000e10
+D RKNN: [15:44:26.325] 67  Conv          517                            INT32     (144)        | 0x00041500 0x00041b00 0x00000600
+D RKNN: [15:44:26.325] 68  Conv          GlobalAveragePool_81_2conv0_i1 INT8      (1,144,7,7)  | 0x0005e0c0 0x0005fc50 0x00001b90
+D RKNN: [15:44:26.325] 68  Conv          GlobalAveragePool_81_2conv0_i2 INT32     (144)        | 0x0005fc80 0x00060280 0x00000600
+D RKNN: [15:44:26.325] 69  Conv          GlobalAveragePool_81_2conv1_i1 INT8      (1,144,2,2)  | 0x00060280 0x000604c0 0x00000240
+D RKNN: [15:44:26.325] 69  Conv          GlobalAveragePool_81_2conv1_i2 INT32     (144)        | 0x000604c0 0x00060ac0 0x00000600
+D RKNN: [15:44:26.325] 70  ConvRelu      features.8.conv.5.fc.0.weight  INT8      (40,144,1,1) | 0x00014480 0x00015b00 0x00001680
+D RKNN: [15:44:26.325] 70  ConvRelu      features.8.conv.5.fc.0.bias    INT32     (40)         | 0x00015b00 0x0001I rknn building done.
+5d00 0x00000200
+D RKNN: [15:44:26.325] 71  Conv          features.8.conv.5.fc.2.weight  INT8      (144,40,1,1) | 0x00015d00 0x00017800 0x00001b00
+D RKNN: [15:44:26.325] 71  Conv          features.8.conv.5.fc.2.bias    INT32     (144)        | 0x00017800 0x00017d00 0x00000500
+D RKNN: [15:44:26.325] 72  Reshape       396_mm_tp_rs_i1                INT64     (2)          | 0x00060ac0 0x00060ad0 0x00000010
+D RKNN: [15:44:26.325] 74  Reshape       577                            INT64     (4)          | 0x00050d80 0x00050da0 0x00000020
+D RKNN: [15:44:26.325] 77  ConvAdd       519                            INT8      (48,144,1,1) | 0x00041b00 0x00043600 0x00001b00
+D RKNN: [15:44:26.325] 77  ConvAdd       520                            INT32     (48)         | 0x00043600 0x00043800 0x00000200
+D RKNN: [15:44:26.325] 78  ConvHardSwish 522                            INT8      (288,48,1,1) | 0x00043800 0x00046e00 0x00003600
+D RKNN: [15:44:26.325] 78  ConvHardSwish 523                            INT32     (288)        | 0x00046e00 0x00047700 0x00000900
+D RKNN: [15:44:26.325] 79  Conv          525                            INT8      (1,288,5,5)  | 0x00047700 0x00049320 0x00001c20
+D RKNN: [15:44:26.325] 79  Conv          526                            INT32     (288)        | 0x00049340 0x00049d40 0x00000a00
+D RKNN: [15:44:26.325] 80  Conv          GlobalAveragePool_95_2conv0_i1 INT8      (1,288,7,7)  | 0x00060b00 0x00064220 0x00003720
+D RKNN: [15:44:26.325] 80  Conv          GlobalAveragePool_95_2conv0_i2 INT32     (288)        | 0x00064240 0x00064c40 0x00000a00
+D RKNN: [15:44:26.325] 81  Conv          GlobalAveragePool_95_2conv1_i1 INT8      (1,288,2,2)  | 0x00064c40 0x000650c0 0x00000480
+D RKNN: [15:44:26.325] 81  Conv          GlobalAveragePool_95_2conv1_i2 INT32     (288)        | 0x000650c0 0x00065ac0 0x00000a00
+D RKNN: [15:44:26.325] 82  ConvRelu      features.9.conv.5.fc.0.weight  INT8      (72,288,1,1) | 0x00017d00 0x0001ce00 0x00005100
+D RKNN: [15:44:26.325] 82  ConvRelu      features.9.conv.5.fc.0.bias    INT32     (72)         | 0x0001ce00 0x0001d100 0x00000300
+D RKNN: [15:44:26.325] 83  Conv          features.9.conv.5.fc.2.weight  INT8      (288,72,1,1) | 0x0001d100 0x00022b00 0x00005a00
+D RKNN: [15:44:26.325] 83  Conv          features.9.conv.5.fc.2.bias    INT32     (288)        | 0x00022b00 0x00023400 0x00000900
+D RKNN: [15:44:26.325] 84  Reshape       431_mm_tp_rs_i1                INT64     (2)          | 0x00065ac0 0x00065ad0 0x00000010
+D RKNN: [15:44:26.325] 86  Reshape       585                            INT64     (4)          | 0x00050dc0 0x00050de0 0x00000020
+D RKNN: [15:44:26.325] 89  Conv          528                            INT8      (96,288,1,1) | 0x00049d40 0x00050940 0x00006c00
+D RKNN: [15:44:26.325] 89  Conv          529                            INT32     (96)         | 0x00050940 0x00050c40 0x00000300
+D RKNN: [15:44:26.325] ------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:26.325] ----------------------------------------
+D RKNN: [15:44:26.325] Total Internal Memory Size: 239.625KB
+D RKNN: [15:44:26.325] Total Weight Memory Size: 408.75KB
+D RKNN: [15:44:26.325] ----------------------------------------
+D RKNN: [15:44:26.325] <<<<<<<< end: rknn::RKNNMemStatisticsPass
+
+Retrospective rebuild. Exported RKNN SHA-256: 5aaf4aeea7adbff1af324672db49a65996b1bdb85384fabda1b61fd92fe316fa  template.rknn

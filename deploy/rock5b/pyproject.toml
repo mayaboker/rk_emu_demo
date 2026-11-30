@@ -1,0 +1,12 @@
+[project]
+name = "nanotrack-rock5b"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy==1.26.4", "opencv-python==4.11.0.86", "rknn-toolkit-lite2==2.3.2"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'aarch64'"]
+
+[tool.uv.sources]
+rknn-toolkit-lite2 = { path = "vendor/rknn_toolkit_lite2-2.3.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl" }

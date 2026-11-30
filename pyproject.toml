@@ -1,0 +1,24 @@
+[project]
+name = "nanotrack-rk3588"
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "numpy==1.26.4", "onnx==1.16.2", "onnxruntime==1.23.2",
+    "opencv-python==4.11.0.86", "rknn-toolkit2==2.3.2", "setuptools==80.10.2",
+]
+
+[project.optional-dependencies]
+sgla-export = [
+    "easydict==1.10",
+    "pyyaml>=6,<7",
+    "timm==0.9.7",
+    "torchvision==0.19.0",
+]
+
+[tool.uv]
+package = false
+constraint-dependencies = ["filelock==3.32.5", "fsspec==2026.7.0", "markupsafe==3.0.3", "packaging==26.3", "tqdm==4.70.0"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+rknn-toolkit2 = { path = "vendor/rknn_toolkit2-2.3.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl" }

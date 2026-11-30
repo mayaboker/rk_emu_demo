@@ -1,0 +1,120 @@
+# Reproduce the car1 NanoTrack V3 + KalmanNet run on the ROCK 5B
+
+The reference is run `20261129T161838Z-1363252`. It played all 877 frames of `car1.mp4` at **22.87 FPS** with the video and live CPU/NPU graph open. Its green box achieved **0.737675 mean IoU** over 809 visible updates. Use the saved models and a single first-frame box to reproduce the trajectory. GUI throughput can vary between runs. [Reference report](../artifacts/kalmannet/runs/20261129T161838Z-1363252/report.json) · [Per-frame results](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv)
+
+## 1. Prepare the same inputs
+
+Run the commands below in Bash on the PC. The existing setup uses SSH key access to `radxa@10.0.0.58`, X11 forwarding to the PC desktop, and the board project at `~/projects/nanotracker`. For a fresh ROCK 5B, first follow the project-copy and board virtual-environment instructions. The board uses Python 3.11, RKNN-Toolkit-Lite2 2.3.2 and the bundled ARM64 runtime. [Board deployment](../README.md#rock-5b-hardware-deployment)
+
+```bash
+cd /home/user/projects/rk_emu_demo
+uv sync --frozen
+ssh -o BatchMode=yes -X radxa@10.0.0.58 \
+  'cd ~/projects/nanotracker && test -n "$DISPLAY" && .venv/bin/python --version && sha256sum data/car1.mp4'
+```
+
+The reference video's SHA-256 is `44ebb0ae423bec5191b2ed40930e35714a10af20d27aa4b6a487c0208e37cea8`. The board needs the three INT8 NanoTrack graphs in `artifacts/models/int8/`, their hashes in `artifacts/acceptance.json`, and the parameters in `artifacts/frozen.json`. The launcher copies the tracking code, FP16 KalmanNet gain graph, manifest and test fixtures from the PC. At startup the board checks the models and tests the gain outputs against 16 saved fixtures. The reference run's maximum absolute fixture error was 0.000525. [Gain manifest](../artifacts/kalmannet/model.json) · [NanoTrack parameters](../artifacts/frozen.json)
+
+## 2. Replay and capture a run
+
+In VS Code, select **Tasks → Run Task → NanoTrack V3 + KalmanNet: Play car1 on NPU cores 0 and 1** with the default environment. For an explicit reproduction, run the following from the PC project root. The seed is zero-based `x y width height` in pixels. It identifies the car on frame 1 and stays the only supplied target box throughout the movie.
+
+```bash
+export NANOTRACK_CLIP=car1.mp4 NANOTRACK_COAST_FRAMES=60 NANOTRACK_OBSERVER=0
+set -o pipefail
+replay_log=$(mktemp)
+bash deploy/rock5b/nanotrack-kalmannet.sh --show --seed 622 475 69 89 | tee "$replay_log"
+replay_dir=$(sed -n 's/^Local results: //p' "$replay_log")
+cat "$replay_dir/report.json"
+```
+
+Enter the board sudo password when prompted for the NPU counters. Let the movie finish without pressing **R** (manual search), **Q** or **Esc**. Magenta shows the current NanoTrack proposal. Green shows the filtered box or its forecast during a loss. The launcher copies `blind.csv` and `report.json` to the PC and records the graph samples in `load.log`. The report's `replay_fps` divides the 876 updates by wall-clock time for the whole replay, including initialization, decoding and display. The on-screen FPS values use rolling windows. [Reference load samples](../artifacts/kalmannet/runs/20261129T161838Z-1363252/load.log)
+
+## 3. How a box gets back to NanoTrack
+
+**Core 0 answers “where does the car appear to be in this crop?” Core 1 answers “given this measurement and recent motion, how much should the box change?”** The CPU connects those answers. It decides whether to accept the visual measurement, computes the green box, and writes its center and size into NanoTrack's runtime state. Those two values determine which pixels NanoTrack sees on the next search. Both networks use fixed weights throughout playback.
+
+![Flow diagram of the adaptive tracker. NanoTrack proposes a box. An accepted measurement goes through KalmanNet, while a rejected measurement keeps the CPU motion forecast. Both paths feed the next search crop.](figures/car1-flow.svg)
+
+**What changes at handoff.** At startup, two tracker instances share the loaded graphs and keep separate histories. The seed tracker retains the first image template, follows its own NanoTrack proposals, and sends each proposal through its own filter for display. Meanwhile, the adaptive tracker builds its appearance history and uses box feedback. On this run, the GUI showed the seed trajectory through frame 320 and switched to the adaptive trajectory at frame 321. The diagram follows the adaptive tracker.
+
+A seed score below 0.95 allows handoff when the two filtered boxes overlap by IoU above 0.35 or the adaptive tracker has just reacquired. If the seed tracker stays weak for three updates before that handoff, the controller rebuilds the adaptive search from up to four confident seed views and estimates velocity from their centers. [Replay and handoff](../nanotrack/kalmannet.py) · [Recovery controller](../nanotrack/recovery.py)
+
+## 4. NanoTrack's network score
+
+The stored template is an embedding of a 127×127 crop of the car. On each search, NanoTrack encodes a 255×255 crop and compares its features with the template. The head produces two classification logits and four box offsets at each of **225 locations** in a 15×15 grid. The logits express how strongly the crop features support foreground or background at that location.
+
+| CPU decoding step | Calculation | What it determines |
+|---|---|---|
+| Score every location | `p = exp(fg) / (exp(fg) + exp(bg))` | The two-class softmax gives each location a foreground score between 0 and 1. |
+| Rank the locations | `rank = 0.545 × penalty × p + 0.455 × window` | The penalty favors plausible changes in box size and aspect ratio. The Hann window favors locations near the search center. |
+| Decode the winner | `i = argmax(rank)` | The four offsets at location `i` give the visual box proposal. The GUI and CSV report **`score = p[i]`** from the selected proposal. |
+
+For example, if a candidate's foreground logit exceeds its background logit by 3, its foreground score is about **0.953**. Another location can still win the ranking if its geometry and position fit better. If recovery asks NanoTrack to verify a different crop and accepts that candidate, the logged score comes from that verification. [Decoder](../nanotrack/tracker.py) · [Frozen parameters](../artifacts/frozen.json)
+
+**Reading the overlay.** The score describes the magenta visual proposal. One or two consecutive scores below 0.95 produce **Score dip**, and three produce **Possible loss**. Separately, `tracking_state` tells you what the controller did with the measurement. At frame 758 the magenta box scored **0.9874**, yet the controller reported **Coasting** because the box had stalled at the image edge. At frame 516 the score was also **0.9874**, and the recovered green box had **0.4276 IoU** against the annotation. Only the offline IoU measures geometric accuracy against the labeled car. [Confidence monitor](../nanotrack/data.py) · [Recorded scores and states](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv)
+
+## 5. KalmanNet and the box update
+
+**What core 1 learns.** This project's FP16 KalmanNet was trained on synthetic noisy box trajectories. Its three recurrent units retain information across measurement updates. The 64 inputs consist of four normalized four-component differences and 48 memory values. Those differences describe the change in the measurement, the error between measurement and prediction, the change in the filtered estimate, and the previous correction. The image pixels and NanoTrack confidence go to the tracking and acceptance logic. The gain network uses the box history. [Gain network and training](../nanotrack/build_kalmannet.py)
+
+**What happens to an accepted box.** The filter represents the box as `[x, y, width, height]`, relative to its initialization box and scaled by that box's dimensions. Core 1 returns a 4×4 gain matrix and updated memory. The CPU applies the matrix as follows, then converts the corrected estimate back to pixels.
+
+```text
+prior      = last_estimate + 0.7 × (last_estimate − previous_estimate)
+residual   = measured_box − prior
+correction = gain_matrix × residual
+green_box  = prior + correction
+```
+
+The gain controls how a difference in any measured coordinate changes the four estimated coordinates. For example, at frame 517 NanoTrack proposed a left edge at **459.3 px**. The filtered left edge was **462.0 px**. The CPU uses the full filtered box to update motion and steer the next search. [Filter update](../nanotrack/kalmannet.py)
+
+**When the adaptive tracker uses a new box**
+
+| Situation | Measurement decision | Box and template used next |
+|---|---|---|
+| Tracking normally | Accept a score ≥ 0.95, or a score > 0.35 when an appearance match overlaps the visual box by IoU > 0.45. An edge stall triggers recovery. | Apply the gain update. Refresh the image template on accepted frames divisible by eight when the score is > 0.90. |
+| Coasting or awaiting confirmation | Hold the last accepted filter state. The CPU advances the search box using velocity from recent filtered centers and keeps its size. | Aim NanoTrack at the forecast and keep the template. After 60 missed frames, hold position and continue searching. Edge recovery allows at least 80 frames. |
+| Reacquired | Require two consecutive visually supported proposals. Each must score > 0.35 and overlap its appearance match by IoU > 0.45. The two proposals must overlap each other by IoU > 0.35. | Reset the filter at the confirmed measurement and apply the update. The reset makes the first residual zero, so green lands on magenta. Refresh the template from the confirmed crop and resume tracking. |
+
+At the end of each adaptive step, `aim()` writes `size = [w, h]` and `center = [x + w/2, y + h/2]`. At the start of the next frame, the CPU projects that box forward within the horizon and aims the crop again. During a gap, it can also try a crop suggested by matching saved patches against the current image. This explains how recovery can bring a car back into NanoTrack's field of view. The overlap checks in the table use proposals derived from the video. [Crop placement and recovery gates](../nanotrack/recovery.py)
+
+### Sequence through an actual loss and return
+
+![Sequence diagram of car1 frames 515 through 517 showing the CPU retaining the forecast, confirming a second visual proposal, updating KalmanNet, refreshing the template and resuming ordinary tracking.](figures/car1-sequence.svg)
+
+The arrows show logical calls. A visual verification can call core 0 again within the same frame. Core 1 receives the accepted measurement features only after the adaptive controller has decided to use that box.
+
+| Frame and state | Target score | Magenta proposal → green output, in rounded pixels `(x, y, w, h)` |
+|---|---:|---|
+| 515 · Confirming | 0.9700 | `(470, 102, 41, 19) → (515, 95, 35, 22)`. The first match is pending. Green continues along the motion forecast. |
+| 516 · Reacquired | 0.9874 | `(463, 101, 39, 20) → (463, 101, 39, 20)`. The second match confirms the return. |
+| 517 · Tracking | 1.0000 rounded | `(459, 99, 38, 22) → (462, 100, 39, 20)`. The filter resumes correcting new measurements. |
+
+The first gap lasted five updates. The second lasted 40 updates near the bottom edge and ended at frame 798. Both the 20- and 60-frame settings recovered at the same frames because the first gap fit both horizons and the edge rule covered the second. [Frame-by-frame trace](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv) · [Horizon comparison](../artifacts/kalmannet/runs/20261129T161649Z-1361640/car1-horizon-comparison.json)
+
+## 6. Verify the offline tracking accuracy
+
+After playback, the evaluator reads the green `filtered_x/y/w/h` box and the UAV123 reference box for the same frame. It computes `IoU = intersection area / union area`. It skips the first annotation row of each segment and rows with nonfinite coordinates or nonpositive size. The tracker itself runs continuously across the boundaries. Mean IoU is the sum of the 809 included frame IoUs divided by 809. The count at IoU ≥ 0.5 was **758/809 (93.7%)**. Accuracy labels are read only on the PC during this evaluation. [Offline evaluator](../nanotrack/recovery_report.py)
+
+Run this in the same shell as step 2. Each pair in the output lists the saved reference first and your replay second. You can also set `replay_dir="$reference_dir"` to verify the archived result without playing the movie.
+
+```bash
+reference_dir=artifacts/kalmannet/runs/20261129T161838Z-1363252
+uv run --frozen python -m nanotrack.recovery_report "$reference_dir" "$replay_dir"
+```
+
+| Segment | Evaluated updates | Reference mean IoU |
+|---|---:|---:|
+| car1_1 | 250 | 0.827743 |
+| car1_2 | 285 | 0.680677 |
+| car1_3 | 274 | 0.714781 |
+| All visible updates | 809 | 0.737675 |
+
+**Audit score independence.** With the environment from step 2, run the following on the PC. The board runs a blind pass, then replays the same pixels with random reference boxes supplied to the evaluator after each update. The audit requires identical scores, warnings, tracking states and both box trajectories. A passing report contains `"identical_scored_updates": 876`. The blind CSV's `review_iou` column stays empty. The decoy pass fills that column using the raw proposal and random box.
+
+```bash
+bash deploy/rock5b/nanotrack-kalmannet.sh --audit --seed 622 475 69 89
+```
+
+The verification run passed all 876 updates. Its blind trajectory also matched the saved GUI run on every frame for both boxes, score, warning and recovery state. [Verification report](../artifacts/kalmannet/runs/20261129T162231Z-1365914/report.json)

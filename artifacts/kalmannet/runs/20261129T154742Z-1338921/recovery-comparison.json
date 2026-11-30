@@ -1,0 +1,47 @@
+{
+  "car1_1": {
+    "visible_updates": 250,
+    "mean_iou": [
+      0.8277433113757975,
+      0.8277433113757975
+    ],
+    "confirmed_returns_with_iou": []
+  },
+  "car1_2": {
+    "visible_updates": 285,
+    "mean_iou": [
+      0.4726264858460121,
+      0.6806772825843656
+    ],
+    "confirmed_returns_with_iou": [
+      [
+        516,
+        0.4276
+      ]
+    ]
+  },
+  "car1_3": {
+    "visible_updates": 274,
+    "mean_iou": [
+      0.0,
+      0.7147814184855514
+    ],
+    "confirmed_returns_with_iou": [
+      [
+        798,
+        0.6296
+      ]
+    ]
+  },
+  "overall": {
+    "visible_updates": 809,
+    "mean_iou": [
+      0.42229218332517077,
+      0.7376748603776688
+    ],
+    "updates_with_iou_at_least_half": [
+      418,
+      758
+    ]
+  }
+}

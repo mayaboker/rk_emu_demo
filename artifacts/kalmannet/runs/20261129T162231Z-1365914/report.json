@@ -1,0 +1,18 @@
+{
+  "frames": 877,
+  "video": "car1.mp4",
+  "replay_fps": 34.04886060315488,
+  "feedback": true,
+  "coast_frames": 60,
+  "seed": [
+    622.0,
+    475.0,
+    69.0,
+    89.0
+  ],
+  "nanotrack_core": 0,
+  "kalmannet_core": 1,
+  "fixture_max_abs_error": 0.000525057315826416,
+  "kalmannet_sha256": "5dd72b38158270e860be25f1556c2cf18a0ae7061b9af7e38fb94ce56db21894",
+  "identical_scored_updates": 876
+}

@@ -1,0 +1,474 @@
+I rknn-toolkit2 version: 2.3.2
+I Loading :   0%|                                                           | 0/100 [00:00<?, ?it/s]I Loading : 100%|█████████████████████████████████████████████| 100/100 [00:00<00:00, 157621.35it/s]
+[1;33mW[0m [1;33mload_onnx: The config.mean_values is None, zeros will be set for input 0![0m
+[1;33mW[0m [1;33mload_onnx: The config.std_values is None, ones will be set for input 0![0m
+[1;33mW[0m [1;33mload_onnx: The config.mean_values is None, zeros will be set for input 1![0m
+[1;33mW[0m [1;33mload_onnx: The config.std_values is None, ones will be set for input 1![0m
+D base_optimize ...
+D base_optimize done.
+D 
+D fold_constant ...
+D fold_constant done.
+D 
+D correct_ops ...
+D correct_ops done.
+D 
+D fuse_ops ...
+D fuse_ops results:
+D     fuse_two_slice: remove node = ['Slice_9']
+D     remove_invalid_reshape: remove node = ['Reshape_48', 'Reshape_51', 'Reshape_54', 'Reshape_57']
+D     convert_reshape_to_transpose: remove node = ['Reshape_49'], add node = ['Reshape_49']
+D     convert_reshape_to_transpose: remove node = ['Reshape_55'], add node = ['Reshape_55']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['270_rs', '271-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['322_rs', '323-rs']
+D     convert_matmul_to_exmatmul: remove node = ['MatMul_15'], add node = ['271_tp', '271_tp_rs', '280_rs', 'MatMul_15#1', '281_mm_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_17'], add node = ['GlobalAveragePool_17_2conv0', 'GlobalAveragePool_17_2conv1']
+D     convert_matmul_to_exmatmul: remove node = ['MatMul_33'], add node = ['323_tp', '323_tp_rs', '332_rs', 'MatMul_33#1', '333_mm_rs']
+D     convert_global_avgpool_to_conv: remove node = ['GlobalAveragePool_35'], add node = ['GlobalAveragePool_35_2conv0', 'GlobalAveragePool_35_2conv1']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['271_rs', '271_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['323_rs', '323_tp-rs']
+D     fuse_two_reshape: remove node = ['Reshape_12']
+D     bypass_two_reshape: remove node = ['271_rs', '271-rs', '271_tp_rs', '271_tp-rs']
+D     fuse_two_reshape: remove node = ['Reshape_30']
+D     bypass_two_reshape: remove node = ['323_rs', '323-rs', '323_tp_rs', '323_tp-rs']
+D     fuse_two_reshape: remove node = ['Reshape_14', '281_mm_rs', 'Reshape_32', '333_mm_rs']
+D     bypass_two_transpose: remove node = ['271_tp', 'Transpose_13', '323_tp', 'Transpose_31']
+D     fold_constant ...
+D     fold_constant done.
+D fuse_ops done.
+D 
+D sparse_weight ...
+D sparse_weight done.
+D 
+I GraphPreparing :   0%|                                                     | 0/84 [00:00<?, ?it/s]I GraphPreparing : 100%|█████████████████████████████████████████| 84/84 [00:00<00:00, 14026.66it/s]
+I Quantizating :   0%|                                                       | 0/84 [00:00<?, ?it/s]I Quantizating :  49%|█████████████████████▉                       | 41/84 [00:00<00:00, 405.53it/s]I Quantizating :  98%|███████████████████████████████████████████▉ | 82/84 [00:00<00:00, 334.15it/s]I Quantizating : 100%|█████████████████████████████████████████████| 84/84 [00:00<00:00, 344.92it/s]
+D 
+D quant_optimizer ...
+D quant_optimizer results:
+D     adjust_relu: ['Clip_90', 'Clip_85', 'Clip_80', 'Clip_75', 'Clip_70', 'Clip_65', 'Clip_121', 'Clip_116', 'Clip_111', 'Clip_106', 'Clip_101', 'Clip_96', 'Clip_44', 'Relu_37', 'Clip_26', 'Relu_19']
+D quant_optimizer done.
+D 
+[1;33mW[0m [1;33mbuild: The default input dtype of 'input1' is changed from 'float32' to 'int8' in rknn model for performance!
+                       Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default input dtype of 'input2' is changed from 'float32' to 'int8' in rknn model for performance!
+                       Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of 'output1' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of 'output2' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+I rknn building ...
+I RKNN: [15:44:28.324] compress = 0, conv_eltwise_activation_fuse = 1, global_fuse = 1, multi-core-model-mode = 7, output_optimize = 1, layout_match = 1, enable_argb_group = 0, op_group_sram_opt = 0, enable_flash_attention = 0, op_group_nbuf_opt = 0, safe_fuse = 0
+I RKNN: librknnc version: 2.3.2 (e045de294f@2025-04-07T19:48:25)
+D RKNN: [15:44:28.337] RKNN is invoked
+D RKNN: [15:44:28.393] >>>>>> start: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [15:44:28.393] <<<<<<<< end: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [15:44:28.393] >>>>>> start: rknn::RKNNSetOpTargetPass
+D RKNN: [15:44:28.393] <<<<<<<< end: rknn::RKNNSetOpTargetPass
+D RKNN: [15:44:28.393] >>>>>> start: rknn::RKNNBindNorm
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNBindNorm
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNEliminateQATDataConvert
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNEliminateQATDataConvert
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNConvStrideFixPass
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNConvStrideFixPass
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNTileGroupConv
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNTileGroupConv
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNAddConvBias
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNAddConvBias
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNTileChannel
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNTileChannel
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNDuplicateWeightPass
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNDuplicateWeightPass
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNInitRNNConst
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNInitRNNConst
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNPerChannelPrep
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNPerChannelPrep
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNBnQuant
+D RKNN: [15:44:28.394] <<<<<<<< end: rknn::RKNNBnQuant
+D RKNN: [15:44:28.394] >>>>>> start: rknn::RKNNFuseOptimizerPass
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNFuseOptimizerPass
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNTurnAutoPad
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNTurnAutoPad
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNInitCastConst
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNInitCastConst
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNMultiSurfacePass
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNMultiSurfacePass
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] >>>>>> start: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.399] <<<<<<<< end: rknn::RKNNSubgraphManager
+D RKNN: [15:44:28.399] >>>>>> start: OpEmit
+D RKNN: [15:44:28.401] <<<<<<<< end: OpEmit
+D RKNN: [15:44:28.401] >>>>>> start: rknn::RKNNAddFirstConv
+D RKNN: [15:44:28.401] <<<<<<<< end: rknn::RKNNAddFirstConv
+D RKNN: [15:44:28.401] >>>>>> start: rknn::RKNNTilingPass
+D RKNN: [15:44:28.402] <<<<<<<< end: rknn::RKNNTilingPass
+D RKNN: [15:44:28.402] >>>>>> start: rknn::RKNNLayoutMatchPass
+D RKNN: [15:44:28.402] <<<<<<<< end: rknn::RKNNLayoutMatchPass
+D RKNN: [15:44:28.402] >>>>>> start: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.402] <<<<<<<< end: rknn::RKNNAddSecondaryNode
+D RKNN: [15:44:28.402] >>>>>> start: rknn::RKNNAllocateConvCachePass
+D RKNN: [15:44:28.402] <<<<<<<< end: rknn::RKNNAllocateConvCachePass
+D RKNN: [15:44:28.402] >>>>>> start: OpEmit
+D RKNN: [15:44:28.403] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.403] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.403] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.403] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.404] finish initComputeZoneMapByStepsVector
+D RKNN: [15:44:28.407] <<<<<<<< end: OpEmit
+D RKNN: [15:44:28.407] >>>>>> start: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.407] >>>>>> start: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.407] <<<<<<<< end: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.407] >>>>>> start: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.407] <<<<<<<< end: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.407] >>>>>> start: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.407] <<<<<<<< end: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.407] >>>>>> start: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.407] <<<<<<<< end: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.408] <<<<<<<< end: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [15:44:28.408] >>>>>> start: rknn::RKNNProfileAnalysisPass
+D RKNN: [15:44:28.408] <<<<<<<< end: rknn::RKNNProfileAnalysisPass
+D RKNN: [15:44:28.408] >>>>>> start: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.408] <<<<<<<< end: rknn::RKNNOperatorIdGenPass
+D RKNN: [15:44:28.408] >>>>>> start: rknn::RKNNWeightTransposePass
+W RKNN: [15:44:28.413] Warning: Tensor 663 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 663 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 676 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 676 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 244 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 245 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 245 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 245 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 246 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 245 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 247 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 245 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 270_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 270_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 322_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 322_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 280_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 280_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 332_rs_i1 need parameter qtype, type is set to float16 by default!
+W RKNN: [15:44:28.413] Warning: Tensor 332_rs_i1 need parameter qtype, type is set to float16 by default!
+D RKNN: [15:44:28.413] <<<<<<<< end: rknn::RKNNWeightTransposePass
+D RKNN: [15:44:28.413] >>>>>> start: rknn::RKNNCPUWeightTransposePass
+D RKNN: [15:44:28.413] <<<<<<<< end: rknn::RKNNCPUWeightTransposePass
+D RKNN: [15:44:28.413] >>>>>> start: rknn::RKNNModelBuildPass
+D RKNN: [15:44:28.428] <<<<<<<< end: rknn::RKNNModelBuildPass
+D RKNN: [15:44:28.428] >>>>>> start: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [15:44:28.435] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.435]                                                         Network Layer Information Table                                                      
+D RKNN: [15:44:28.435] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.435] ID   OpType             DataType Target InputShape                               OutputShape            Cycles(DDR/NPU/Total)    RW(KB)       FullName        
+D RKNN: [15:44:28.435] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.435] 0    InputOperator      INT8     CPU    \                                        (1,96,8,8)             0/0/0                    0            InputOperator:input1
+D RKNN: [15:44:28.435] 1    InputOperator      INT8     CPU    \                                        (1,96,16,16)           0/0/0                    0            InputOperator:input2
+D RKNN: [15:44:28.435] 2    Slice              INT8     NPU    (1,96,8,8),(2),(2),(2),(2)               (1,96,4,4)             0/0/0                    6            Slice:Slice_4   
+D RKNN: [15:44:28.435] 3    Conv               INT8     NPU    (1,96,4,4),(96,96,1,1),(96)              (1,96,4,4)             552/192/552              11           Conv:Conv_46    
+D RKNN: [15:44:28.435] 4    Conv               INT8     NPU    (1,96,4,4),(96,96,1,1),(96)              (1,96,4,4)             552/192/552              11           Conv:Conv_52    
+D RKNN: [15:44:28.435] 5    Conv               INT8     NPU    (1,96,8,8),(96,96,1,1),(96)              (1,96,8,8)             942/768/942              15           Conv:Conv_10    
+D RKNN: [15:44:28.435] 6    Conv               INT8     NPU    (1,96,8,8),(96,96,1,1),(96)              (1,96,8,8)             942/768/942              15           Conv:Conv_28    
+D RKNN: [15:44:28.435] 7    Conv               INT8     NPU    (1,96,16,16),(96,96,1,1),(96)            (1,96,16,16)           2501/3072/3072           33           Conv:Conv_11    
+D RKNN: [15:44:28.435] 8    Conv               INT8     NPU    (1,96,16,16),(96,96,1,1),(96)            (1,96,16,16)           2501/3072/3072           33           Conv:Conv_29    
+D RKNN: [15:44:28.435] 9    Conv               INT8     NPU    (1,96,16,16),(96,96,1,1),(96)            (1,96,16,16)           2501/3072/3072           33           Conv:Conv_47    
+D RKNN: [15:44:28.435] 10   Conv               INT8     NPU    (1,96,16,16),(96,96,1,1),(96)            (1,96,16,16)           2501/3072/3072           33           Conv:Conv_53    
+D RKNN: [15:44:28.435] 11   Transpose          INT8     NPU    (1,96,4,4)                               (96,1,4,4)             0/0/0                    1            Transpose:Reshape_49
+D RKNN: [15:44:28.435] 12   Transpose          INT8     NPU    (1,96,4,4)                               (96,1,4,4)             0/0/0                    1            Transpose:Reshape_55
+D RKNN: [15:44:28.435] 13   Reshape            INT8     NPU    (1,96,8,8),(4)                           (1,96,1,64)            0/0/0                    6            Reshape:270_rs  
+D RKNN: [15:44:28.435] 14   Reshape            INT8     NPU    (1,96,8,8),(4)                           (1,96,1,64)            0/0/0                    6            Reshape:322_rs  
+D RKNN: [15:44:28.435] 15   Reshape            INT8     NPU    (1,96,16,16),(4)                         (1,96,1,256)           0/0/0                    24           Reshape:280_rs  
+D RKNN: [15:44:28.435] 16   exMatMul           INT8     NPU    (1,96,1,64),(1,96,1,256)                 (1,64,1,256)           1992/2048/2048           30           exMatMul:MatMul_15#1
+D RKNN: [15:44:28.435] 17   Reshape            INT8     NPU    (1,64,1,256),(4)                         (1,64,16,16)           0/0/0                    16           Reshape:Reshape_16
+D RKNN: [15:44:28.435] 18   Conv               INT8     NPU    (1,64,16,16),(1,64,7,7),(64)             (1,64,3,3)             872/784/872              19           Conv:GlobalAveragePool_17_2conv0
+D RKNN: [15:44:28.435] 19   Conv               INT8     NPU    (1,64,3,3),(1,64,3,3),(64)               (1,64,1,1)             74/144/144               1            Conv:GlobalAveragePool_17_2conv1
+D RKNN: [15:44:28.435] 20   ConvRelu           INT8     NPU    (1,64,1,1),(64,64,1,1),(64)              (1,64,1,1)             201/128/201              4            Conv:Conv_18    
+D RKNN: [15:44:28.435] 21   ConvSigmoid        INT8     NPU    (1,64,1,1),(64,64,1,1),(64)              (1,64,1,1)             201/128/201              4            Conv:Conv_20    
+D RKNN: [15:44:28.435] 22   Mul                INT8     NPU    (1,64,16,16),(1,64,1,1)                  (1,64,16,16)           0/0/0                    16           Mul:Mul_22      
+D RKNN: [15:44:28.435] 23   ConvClip           INT8     NPU    (1,64,16,16),(1,64,2,2),(64)             (1,64,15,15)           1334/960/1334            16           Conv:Conv_23    
+D RKNN: [15:44:28.435] 24   Conv               INT8     NPU    (1,64,15,15),(64,64,1,1),(64)            (1,64,15,15)           1413/1920/1920           18           Conv:Conv_27    
+D RKNN: [15:44:28.435] 25   Reshape            INT8     NPU    (1,96,16,16),(4)                         (1,96,1,256)           0/0/0                    24           Reshape:332_rs  
+D RKNN: [15:44:28.435] 26   exMatMul           INT8     NPU    (1,96,1,64),(1,96,1,256)                 (1,64,1,256)           1992/2048/2048           30           exMatMul:MatMul_33#1
+D RKNN: [15:44:28.435] 27   Reshape            INT8     NPU    (1,64,1,256),(4)                         (1,64,16,16)           0/0/0                    16           Reshape:Reshape_34
+D RKNN: [15:44:28.435] 28   Conv               INT8     NPU    (1,64,16,16),(1,64,7,7),(64)             (1,64,3,3)             872/784/872              19           Conv:GlobalAveragePool_35_2conv0
+D RKNN: [15:44:28.435] 29   Conv               INT8     NPU    (1,64,3,3),(1,64,3,3),(64)               (1,64,1,1)             74/144/144               1            Conv:GlobalAveragePool_35_2conv1
+D RKNN: [15:44:28.435] 30   ConvRelu           INT8     NPU    (1,64,1,1),(64,64,1,1),(64)              (1,64,1,1)             201/128/201              4            Conv:Conv_36    
+D RKNN: [15:44:28.435] 31   ConvSigmoid        INT8     NPU    (1,64,1,1),(64,64,1,1),(64)              (1,64,1,1)             201/128/201              4            Conv:Conv_38    
+D RKNN: [15:44:28.435] 32   Mul                INT8     NPU    (1,64,16,16),(1,64,1,1)                  (1,64,16,16)           0/0/0                    16           Mul:Mul_40      
+D RKNN: [15:44:28.435] 33   ConvClip           INT8     NPU    (1,64,16,16),(1,64,2,2),(64)             (1,64,15,15)           1334/960/1334            16           Conv:Conv_41    
+D RKNN: [15:44:28.435] 34   Conv               INT8     NPU    (1,64,15,15),(64,64,1,1),(64)            (1,64,15,15)           1413/1920/1920           18           Conv:Conv_45    
+D RKNN: [15:44:28.435] 35   Conv               INT8     NPU    (1,96,16,16),(96,1,4,4),(96)             (1,96,15,15)           3013/7680/7680           48           Conv:Conv_50    
+D RKNN: [15:44:28.435] 36   Concat             INT8     NPU    (1,64,15,15),(1,96,15,15)                (1,160,15,15)          0/0/0                    35           Concat:Concat_58
+D RKNN: [15:44:28.435] 37   Conv               INT8     NPU    (1,160,15,15),(96,160,1,1),(96)          (1,96,15,15)           3117/3600/3600           50           Conv:Conv_59    
+D RKNN: [15:44:28.435] 38   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_93    
+D RKNN: [15:44:28.435] 39   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_97    
+D RKNN: [15:44:28.435] 40   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_98    
+D RKNN: [15:44:28.435] 41   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_102   
+D RKNN: [15:44:28.435] 42   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_103   
+D RKNN: [15:44:28.435] 43   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_107   
+D RKNN: [15:44:28.435] 44   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_108   
+D RKNN: [15:44:28.435] 45   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_112   
+D RKNN: [15:44:28.435] 46   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_113   
+D RKNN: [15:44:28.435] 47   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_117   
+D RKNN: [15:44:28.435] 48   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_118   
+D RKNN: [15:44:28.435] 49   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_122   
+D RKNN: [15:44:28.435] 50   Conv               INT8     NPU    (1,96,15,15),(4,96,1,1),(4)              (1,4,15,15)            1093/960/1093            21           Conv:Conv_123   
+D RKNN: [15:44:28.435] 51   Exp                INT8     CPU    (1,4,15,15)                              (1,4,15,15)            0/0/0                    3            Exp:Exp_124     
+D RKNN: [15:44:28.435] 52   OutputOperator     INT8     CPU    (1,4,15,15)                              \                      0/0/0                    0            OutputOperator:output2
+D RKNN: [15:44:28.435] 53   Conv               INT8     NPU    (1,96,16,16),(96,1,4,4),(96)             (1,96,15,15)           3013/7680/7680           48           Conv:Conv_56    
+D RKNN: [15:44:28.435] 54   Concat             INT8     NPU    (1,64,15,15),(1,96,15,15)                (1,160,15,15)          0/0/0                    35           Concat:Concat_60
+D RKNN: [15:44:28.435] 55   Conv               INT8     NPU    (1,160,15,15),(96,160,1,1),(96)          (1,96,15,15)           3117/3600/3600           50           Conv:Conv_61    
+D RKNN: [15:44:28.435] 56   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_62    
+D RKNN: [15:44:28.435] 57   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_66    
+D RKNN: [15:44:28.435] 58   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_67    
+D RKNN: [15:44:28.435] 59   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_71    
+D RKNN: [15:44:28.435] 60   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_72    
+D RKNN: [15:44:28.435] 61   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_76    
+D RKNN: [15:44:28.435] 62   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_77    
+D RKNN: [15:44:28.435] 63   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_81    
+D RKNN: [15:44:28.435] 64   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_82    
+D RKNN: [15:44:28.435] 65   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_86    
+D RKNN: [15:44:28.435] 66   ConvClip           INT8     NPU    (1,96,15,15),(1,96,3,3),(96)             (1,96,15,15)           1907/4320/4320           22           Conv:Conv_87    
+D RKNN: [15:44:28.435] 67   Conv               INT8     NPU    (1,96,15,15),(96,96,1,1),(96)            (1,96,15,15)           2249/2880/2880           30           Conv:Conv_91    
+D RKNN: [15:44:28.435] 68   Conv               INT8     NPU    (1,96,15,15),(2,96,1,1),(2)              (1,2,15,15)            1237/960/1237            21           Conv:Conv_92    
+D RKNN: [15:44:28.435] 69   OutputOperator     INT8     CPU    (1,2,15,15)                              \                      0/0/0                    7            OutputOperator:output1
+D RKNN: [15:44:28.435] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.435] <<<<<<<< end: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [15:44:28.435] >>>>>> start: rknn::RKNNModelExportPass
+D RKNN: [15:44:28.435] Export RKNN model to /tmp/tmp_q25r2ux/check.rknn
+D RKNN: [15:44:28.435] <<<<<<<< end: rknn::RKNNModelExportPass
+D RKNN: [15:44:28.435] >>>>>> start: rknn::RKNNMemStatisticsPass
+D RKNN: [15:44:28.436] --------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.436]                                                 Feature Tensor Information Table                                         
+D RKNN: [15:44:28.436] ----------------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] ID  User           Tensor                      DataType  DataFormat   OrigShape     NativeShape                 |     [Start       End)       Size
+D RKNN: [15:44:28.436] ----------------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] 2   Slice          input1                      INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:28.436] 3   Conv           253                         INT8      NC1HWC2      (1,96,4,4)    (1,6,4,4,16)                | 0x00007800 0x00007e00 0x00000600
+D RKNN: [15:44:28.436] 4   Conv           253                         INT8      NC1HWC2      (1,96,4,4)    (1,6,4,4,16)                | 0x00007800 0x00007e00 0x00000600
+D RKNN: [15:44:28.436] 5   Conv           input1                      INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:28.436] 6   Conv           input1                      INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:28.436] 7   Conv           input2                      INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00001800 0x00007800 0x00006000
+D RKNN: [15:44:28.436] 8   Conv           input2                      INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00001800 0x00007800 0x00006000
+D RKNN: [15:44:28.436] 9   Conv           input2                      INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00001800 0x00007800 0x00006000
+D RKNN: [15:44:28.436] 10  Conv           input2                      INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00001800 0x00007800 0x00006000
+D RKNN: [15:44:28.436] 11  Transpose      567                         INT8      NC1HWC2      (1,96,4,4)    (1,6,4,4,16)                | 0x00007e00 0x00008400 0x00000600
+D RKNN: [15:44:28.436] 11  Transpose      567_exSecondary             INT8      NC1HWC2      (1,96,4,4)    (1,192,4,4,16)              | 0x00023a00 0x0002fa00 0x0000c000
+D RKNN: [15:44:28.436] 12  Transpose      573                         INT8      NC1HWC2      (1,96,4,4)    (1,6,4,4,16)                | 0x00008400 0x00008a00 0x00000600
+D RKNN: [15:44:28.436] 12  Transpose      573_exSecondary             INT8      NC1HWC2      (1,96,4,4)    (1,192,4,4,16)              | 0x00023a00 0x0002fa00 0x0000c000
+D RKNN: [15:44:28.436] 13  Reshape        543                         INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00008a00 0x0000a200 0x00001800
+D RKNN: [15:44:28.436] 13  Reshape        543_exSecondary             INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:28.436] 14  Reshape        555                         INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x0000a200 0x0000ba00 0x00001800
+D RKNN: [15:44:28.436] 14  Reshape        555_exSecondary             INT8      NC1HWC2      (1,96,8,8)    (1,6,8,8,16)                | 0x00000000 0x00001800 0x00001800
+D RKNN: [15:44:28.436] 15  Reshape        546                         INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x0000ba00 0x00011a00 0x00006000
+D RKNN: [15:44:28.436] 15  Reshape        546_exSecondary             INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00000000 0x00006000 0x00006000
+D RKNN: [15:44:28.436] 16  exMatMul       270_rs                      INT8      NC1HWC2      (1,96,1,64)   (1,6,1,64,16)               | 0x00008a00 0x0000a200 0x00001800
+D RKNN: [15:44:28.436] 16  exMatMul       280_rs                      INT8      NC1HWC2      (1,96,1,256)  (1,6,1,256,16)              | 0x0000ba00 0x00011a00 0x00006000
+D RKNN: [15:44:28.436] 16  exMatMul       270_rs_exSecondary          INT8      NC1HWC2      (1,96,1,64)   (1,28,1,64,16)              | 0x00000000 0x00007080 0x00007080
+D RKNN: [15:44:28.436] 17  Reshape        281_mm                      INT8      NC1HWC2      (1,64,1,256)  (1,4,1,256,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 17  Reshape        281_mm_exSecondary          INT8      NC1HWC2      (1,64,1,256)  (1,4,1,256,16)              | 0x0000ba00 0x0000fa00 0x00004000
+D RKNN: [15:44:28.436] 18  Conv           292                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 19  Conv           GlobalAveragePool_17_2conv0 INT8      NC1HWC2      (1,64,3,3)    (1,5,3,3,16)                | 0x0000ba00 0x0000bd00 0x00000300
+D RKNN: [15:44:28.436] 20  ConvRelu       293                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x0000bd00 0x0000bd40 0x00000040
+D RKNN: [15:44:28.436] 21  ConvSigmoid    295                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x0000ba00 0x0000ba40 0x00000040
+D RKNN: [15:44:28.436] 22  Mul            292                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 22  Mul            297                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x0000ba40 0x0000ba80 0x00000040
+D RKNN: [15:44:28.436] 23  ConvClip       298                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x0000ba80 0x0000fa80 0x00004000
+D RKNN: [15:44:28.436] 24  Conv           303                         INT8      NC1HWC2      (1,64,15,15)  (1,4,15,15,16)              | 0x00000000 0x00003900 0x00003900
+D RKNN: [15:44:28.436] 25  Reshape        558                         INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00011a00 0x00017a00 0x00006000
+D RKNN: [15:44:28.436] 25  Reshape        558_exSecondary             INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00000000 0x00006000 0x00006000
+D RKNN: [15:44:28.436] 26  exMatMul       322_rs                      INT8      NC1HWC2      (1,96,1,64)   (1,6,1,64,16)               | 0x0000a200 0x0000ba00 0x00001800
+D RKNN: [15:44:28.436] 26  exMatMul       332_rs                      INT8      NC1HWC2      (1,96,1,256)  (1,6,1,256,16)              | 0x00011a00 0x00017a00 0x00006000
+D RKNN: [15:44:28.436] 26  exMatMul       322_rs_exSecondary          INT8      NC1HWC2      (1,96,1,64)   (1,28,1,64,16)              | 0x00000000 0x00007080 0x00007080
+D RKNN: [15:44:28.436] 27  Reshape        333_mm                      INT8      NC1HWC2      (1,64,1,256)  (1,4,1,256,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 27  Reshape        333_mm_exSecondary          INT8      NC1HWC2      (1,64,1,256)  (1,4,1,256,16)              | 0x00027a00 0x0002ba00 0x00004000
+D RKNN: [15:44:28.436] 28  Conv           344                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 29  Conv           GlobalAveragePool_35_2conv0 INT8      NC1HWC2      (1,64,3,3)    (1,5,3,3,16)                | 0x00027a00 0x00027d00 0x00000300
+D RKNN: [15:44:28.436] 30  ConvRelu       345                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x00027d00 0x00027d40 0x00000040
+D RKNN: [15:44:28.436] 31  ConvSigmoid    347                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x00027a00 0x00027a40 0x00000040
+D RKNN: [15:44:28.436] 32  Mul            344                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x00023a00 0x00027a00 0x00004000
+D RKNN: [15:44:28.436] 32  Mul            349                         INT8      NC1HWC2      (1,64,1,1)    (1,4,1,1,16)                | 0x00027a40 0x00027a80 0x00000040
+D RKNN: [15:44:28.436] 33  ConvClip       350                         INT8      NC1HWC2      (1,64,16,16)  (1,4,16,16,16)              | 0x00027a80 0x0002ba80 0x00004000
+D RKNN: [15:44:28.436] 34  Conv           355                         INT8      NC1HWC2      (1,64,15,15)  (1,4,15,15,16)              | 0x0002ba80 0x0002f380 0x00003900
+D RKNN: [15:44:28.436] 35  Conv           570                         INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x00017a00 0x0001da00 0x00006000
+D RKNN: [15:44:28.436] 35  Conv           391                         INT8      NC1HWC2      (96,1,4,4)    (96,2,4,4,16)               | 0x0002fa00 0x0003ba00 0x0000c000
+D RKNN: [15:44:28.436] 35  Conv           391_exSecondary             INT8      O1I1HWI2O2   (1,96,4,4)    (1,1,4,4,1,64,1,1,4,4,1,32) | 0x0000f300 0x0000f900 0x00000600
+D RKNN: [15:44:28.436] 36  Concat         552                         INT8      NC1HWC2      (1,64,15,15)  (1,4,15,15,16)              | 0x0000ba00 0x0000f300 0x00003900
+D RKNN: [15:44:28.436] 36  Concat         392                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0000f900 0x00016b00 0x00007200
+D RKNN: [15:44:28.436] 37  Conv           452                         INT8      NC1HWC2      (1,160,15,15) (1,10,15,15,16)             | 0x00000000 0x00008e80 0x00008e80
+D RKNN: [15:44:28.436] 38  ConvClip       453                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 39  Conv           503                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 40  ConvClip       618                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 41  Conv           510                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 42  ConvClip       624                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 43  Conv           517                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 44  ConvClip       630                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 45  Conv           524                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 46  ConvClip       636                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 47  Conv           531                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 48  ConvClip       642                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 49  Conv           538                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x0002c880 0x00033a80 0x00007200
+D RKNN: [15:44:28.436] 50  Conv           648                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00027300 0x0002c880 0x00005580
+D RKNN: [15:44:28.436] 51  Exp            541                         INT8      NC1HWC2      (1,4,15,15)   (1,2,15,15,16)              | 0x0002c880 0x0002e500 0x00001c80
+D RKNN: [15:44:28.436] 52  OutputOperator output2                     INT8      NCHW         (1,4,15,15)   (1,4,15,15)                 | 0x00027300 0x00028140 0x00000e40
+D RKNN: [15:44:28.436] 53  Conv           576                         INT8      NC1HWC2      (1,96,16,16)  (1,6,16,16,16)              | 0x0001da00 0x00023a00 0x00006000
+D RKNN: [15:44:28.436] 53  Conv           438                         INT8      NC1HWC2      (96,1,4,4)    (96,2,4,4,16)               | 0x0003ba00*0x00047a00 0x0000c000
+D RKNN: [15:44:28.436] 53  Conv           438_exSecondary             INT8      O1I1HWI2O2   (1,96,4,4)    (1,1,4,4,1,64,1,1,4,4,1,32) | 0x00028140 0x00028740 0x00000600
+D RKNN: [15:44:28.436] 54  Concat         564                         INT8      NC1HWC2      (1,64,15,15)  (1,4,15,15,16)              | 0x00023a00 0x00027300 0x00003900
+D RKNN: [15:44:28.436] 54  Concat         439                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00028740 0x0002f940 0x00007200
+D RKNN: [15:44:28.436] 55  Conv           454                         INT8      NC1HWC2      (1,160,15,15) (1,10,15,15,16)             | 0x00000000 0x00008e80 0x00008e80
+D RKNN: [15:44:28.436] 56  ConvClip       455                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00008e80 0x0000e400 0x00005580
+D RKNN: [15:44:28.436] 57  Conv           460                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 58  ConvClip       582                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 59  Conv           467                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 60  ConvClip       588                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 61  Conv           474                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 62  ConvClip       594                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 63  Conv           481                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 64  ConvClip       600                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 65  Conv           488                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 66  ConvClip       606                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 67  Conv           495                         INT8      NC1HWC2      (1,96,15,15)  (1,8,15,15,16)              | 0x00000000 0x00007200 0x00007200
+D RKNN: [15:44:28.436] 68  Conv           612                         INT8      NC1HWC2      (1,96,15,15)  (1,6,15,15,16)              | 0x00007200 0x0000c780 0x00005580
+D RKNN: [15:44:28.436] 69  OutputOperator output1                     INT8      NC1HWC2      (1,2,15,15)   (1,2,15,15,16)              | 0x00000000 0x00001c80 0x00001c80
+D RKNN: [15:44:28.436] ----------------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] ---------------------------------------------------------------------------------------------------------
+D RKNN: [15:44:28.436]                                    Const Tensor Information Table                      
+D RKNN: [15:44:28.436] -----------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] ID  User        Tensor                          DataType  OrigShape    |     [Start       End)       Size
+D RKNN: [15:44:28.436] -----------------------------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] 2   Slice       245                             INT64     (2)          | 0x00045b00 0x00045b10 0x00000010
+D RKNN: [15:44:28.436] 2   Slice       246                             INT64     (2)          | 0x00045b40 0x00045b50 0x00000010
+D RKNN: [15:44:28.436] 2   Slice       244                             INT64     (2)          | 0x00045ac0 0x00045ad0 0x00000010
+D RKNN: [15:44:28.436] 2   Slice       247                             INT64     (2)          | 0x00045b80 0x00045b90 0x00000010
+D RKNN: [15:44:28.436] 3   Conv        568                             INT8      (96,96,1,1)  | 0x00019040 0x0001b440 0x00002400
+D RKNN: [15:44:28.436] 3   Conv        569                             INT32     (96)         | 0x0001b440 0x0001b740 0x00000300
+D RKNN: [15:44:28.436] 4   Conv        574                             INT8      (96,96,1,1)  | 0x0001de40 0x00020240 0x00002400
+D RKNN: [15:44:28.436] 4   Conv        575                             INT32     (96)         | 0x00020240 0x00020540 0x00000300
+D RKNN: [15:44:28.436] 5   Conv        544                             INT8      (96,96,1,1)  | 0x0000ca40 0x0000ee40 0x00002400
+D RKNN: [15:44:28.436] 5   Conv        545                             INT32     (96)         | 0x0000ee40 0x0000f140 0x00000300
+D RKNN: [15:44:28.436] 6   Conv        556                             INT8      (96,96,1,1)  | 0x00012d40 0x00015140 0x00002400
+D RKNN: [15:44:28.436] 6   Conv        557                             INT32     (96)         | 0x00015140 0x00015440 0x00000300
+D RKNN: [15:44:28.436] 7   Conv        547                             INT8      (96,96,1,1)  | 0x0000f140 0x00011540 0x00002400
+D RKNN: [15:44:28.436] 7   Conv        548                             INT32     (96)         | 0x00011540 0x00011840 0x00000300
+D RKNN: [15:44:28.436] 8   Conv        559                             INT8      (96,96,1,1)  | 0x00015440 0x00017840 0x00002400
+D RKNN: [15:44:28.436] 8   Conv        560                             INT32     (96)         | 0x00017840 0x00017b40 0x00000300
+D RKNN: [15:44:28.436] 9   Conv        571                             INT8      (96,96,1,1)  | 0x0001b740 0x0001db40 0x00002400
+D RKNN: [15:44:28.436] 9   Conv        572                             INT32     (96)         | 0x0001db40 0x0001de40 0x00000300
+D RKNN: [15:44:28.436] 10  Conv        577                             INT8      (96,96,1,1)  | 0x00020540 0x00022940 0x00002400
+D RKNN: [15:44:28.436] 10  Conv        578                             INT32     (96)         | 0x00022940 0x00022c40 0x00000300
+D RKNN: [15:44:28.436] 13  Reshape     270_rs_i1                       INT64     (4)          | 0x00045bc0 0x00045be0 0x00000020
+D RKNN: [15:44:28.436] 14  Reshape     322_rs_i1                       INT64     (4)          | 0x00045c00 0x00045c20 0x00000020
+D RKNN: [15:44:28.436] 15  Reshape     280_rs_i1                       INT64     (4)          | 0x00045c40 0x00045c60 0x00000020
+D RKNN: [15:44:28.436] 17  Reshape     663                             INT64     (4)          | 0x00045a40 0x00045a60 0x00000020
+D RKNN: [15:44:28.436] 18  Conv        GlobalAveragePool_17_2conv0_i1  INT8      (1,64,7,7)   | 0x00045c80 0x000468c0 0x00000c40
+D RKNN: [15:44:28.436] 18  Conv        GlobalAveragePool_17_2conv0_i2  INT32     (64)         | 0x000468c0 0x00046ac0 0x00000200
+D RKNN: [15:44:28.436] 19  Conv        GlobalAveragePool_17_2conv1_i1  INT8      (1,64,3,3)   | 0x00046ac0 0x00046d00 0x00000240
+D RKNN: [15:44:28.436] 19  Conv        GlobalAveragePool_17_2conv1_i2  INT32     (64)         | 0x00046d00 0x00046f00 0x00000200
+D RKNN: [15:44:28.436] 20  ConvRelu    corr_pw_reg.CA_layer.fc1.weight INT8      (64,64,1,1)  | 0x00000000 0x00001000 0x00001000
+D RKNN: [15:44:28.436] 20  ConvRelu    corr_pw_reg.CA_layer.fc1.bias   INT32     (64)         | 0x00001000 0x00001200 0x00000200
+D RKNN: [15:44:28.436] 21  ConvSigmoid corr_pw_reg.CA_layer.fc2.weight INT8      (64,64,1,1)  | 0x00001200 0x00002200 0x00001000
+D RKNN: [15:44:28.436] 21  ConvSigmoid corr_pw_reg.CA_layer.fc2.bias   INT32     (64)         | 0x00002200 0x00002400 0x00000200
+D RKNN: [15:44:28.436] 23  ConvClip    550                             INT8      (1,64,2,2)   | 0x00011840 0x00011940 0x00000100
+D RKNN: [15:44:28.436] 23  ConvClip    551                             INT32     (64)         | 0x00011940 0x00011b40 0x00000200
+D RKNN: [15:44:28.436] 24  Conv        553                             INT8      (64,64,1,1)  | 0x00011b40 0x00012b40 0x00001000
+D RKNN: [15:44:28.436] 24  Conv        554                             INT32     (64)         | 0x00012b40 0x00012d40 0x00000200
+D RKNN: [15:44:28.436] 25  Reshape     332_rs_i1                       INT64     (4)          | 0x00046f00 0x00046f20 0x00000020
+D RKNN: [15:44:28.436] 27  Reshape     676                             INT64     (4)          | 0x00045a80 0x00045aa0 0x00000020
+D RKNN: [15:44:28.436] 28  Conv        GlobalAveragePool_35_2conv0_i1  INT8      (1,64,7,7)   | 0x00046f40 0x00047b80 0x00000c40
+D RKNN: [15:44:28.436] 28  Conv        GlobalAveragePool_35_2conv0_i2  INT32     (64)         | 0x00047b80 0x00047d80 0x00000200
+D RKNN: [15:44:28.436] 29  Conv        GlobalAveragePool_35_2conv1_i1  INT8      (1,64,3,3)   | 0x00047d80 0x00047fc0 0x00000240
+D RKNN: [15:44:28.436] 29  Conv        GlobalAveragePool_35_2conv1_i2  INT32     (64)         | 0x00047fc0 0x000481c0 0x00000200
+D RKNN: [15:44:28.436] 30  ConvRelu    corr_pw_cls.CA_layer.fc1.weight INT8      (64,64,1,1)  | 0x00002400 0x00003400 0x00001000
+D RKNN: [15:44:28.436] 30  ConvRelu    corr_pw_cls.CA_layer.fc1.bias   INT32     (64)         | 0x00003400 0x00003600 0x00000200
+D RKNN: [15:44:28.436] 31  ConvSigmoid corr_pw_cls.CA_layer.fc2.weight INT8      (64,64,1,1)  | 0x00003600 0x00004600 0x00001000
+D RKNN: [15:44:28.436] 31  ConvSigmoid corr_pw_cls.CA_layer.fc2.bias   INT32     (64)         | 0x00004600 0x00004800 0x00000200
+D RKNN: [15:44:28.436] 33  ConvClip    562                             INT8      (1,64,2,2)   | 0x00017b40 0x00017c40 0x00000100
+D RKNN: [15:44:28.436] 33  ConvClip    563                             INT32     (64)         | 0x00017c40 0x00017e40 0x00000200
+D RKNN: [15:44:28.436] 34  Conv        565                             INT8      (64,64,1,1)  | 0x00017e40 0x00018e40 0x00001000
+D RKNN: [15:44:28.436] 34  Conv        566                             INT32     (64)         | 0x00018e40 0x00019040 0x00000200
+D RKNN: [15:44:28.436] 35  Conv        391_bias_0                      INT32     (96)         | 0x000481c0 0x000483c0 0x00000200
+D RKNN: [15:44:28.436] 37  Conv        down_reg.0.weight               INT8      (96,160,1,1) | 0x00004c40 0x00008840 0x00003c00
+D RKNN: [15:44:28.436] 37  Conv        down_reg.0.bias                 INT32     (96)         | 0x00008840 0x00008b40 0x00000300
+D RKNN: [15:44:28.436] 38  ConvClip    616                             INT8      (1,96,3,3)   | 0x00034340 0x000346a0 0x00000360
+D RKNN: [15:44:28.436] 38  ConvClip    617                             INT32     (96)         | 0x000346c0 0x00034ac0 0x00000400
+D RKNN: [15:44:28.436] 39  Conv        619                             INT8      (96,96,1,1)  | 0x00034ac0 0x00036ec0 0x00002400
+D RKNN: [15:44:28.436] 39  Conv        620                             INT32     (96)         | 0x00036ec0 0x000371c0 0x00000300
+D RKNN: [15:44:28.436] 40  ConvClip    622                             INT8      (1,96,3,3)   | 0x000371c0 0x00037520 0x00000360
+D RKNN: [15:44:28.436] 40  ConvClip    623                             INT32     (96)         | 0x00037540 0x00037940 0x00000400
+D RKNN: [15:44:28.436] 41  Conv        625                             INT8      (96,96,1,1)  | 0x00037940 0x00039d40 0x00002400
+D RKNN: [15:44:28.436] 41  Conv        626                             INT32     (96)         | 0x00039d40 0x0003a040 0x00000300
+D RKNN: [15:44:28.436] 42  ConvClip    628                             INT8      (1,96,3,3)   | 0x0003a040 0x0003a3a0 0x00000360
+D RKNN: [15:44:28.436] 42  ConvClip    629                             INT32     (96)         | 0x0003a3c0 0x0003a7c0 0x00000400
+D RKNN: [15:44:28.436] 43  Conv        631                             INT8      (96,96,1,1)  | 0x0003a7c0 0x0003cbc0 0x00002400
+D RKNN: [15:44:28.436] 43  Conv        632                             INT32     (96)         | 0x0003cbc0 0x0003cec0 0x00000300
+D RKNN: [15:44:28.436] 44  ConvClip    634                             INT8      (1,96,3,3)   | 0x0003cec0 0x0003d220 0x00000360
+D RKNN: [15:44:28.436] 44  ConvClip    635                             INT32     (96)         | 0x0003d240 0x0003d640 0x00000400
+D RKNN: [15:44:28.436] 45  Conv        637                             INT8      (96,96,1,1)  | 0x0003d640 0x0003fa40 0x00002400
+D RKNN: [15:44:28.436] 45  Conv        638                             INT32     (96)         | 0x0003fa40 0x0003fd40 0x00000300
+D RKNN: [15:44:28.436] 46  ConvClip    640                             INT8      (1,96,3,3)   | 0x0003fd40 0x000400a0 0x00000360
+D RKNN: [15:44:28.436] 46  ConvClip    641                             INT32     (96)         | 0x000400c0 0x000404c0 0x00000400
+D RKNN: [15:44:28.436] 47  Conv        643                             INT8      (96,96,1,1)  | 0x000404c0 0x000428c0 0x00002400
+D RKNN: [15:44:28.436] 47  Conv        644                             INT32     (96)         | 0x000428c0 0x00042bc0 0x00000300
+D RKNN: [15:44:28.436] 48  ConvClip    646                             INT8      (1,96,3,3)   | 0x00042bc0 0x00042f20 0x00000360
+D RKNN: [15:44:28.436] 48  ConvClip    647                             INT32     (96)         | 0x00042f40 0x00043340 0x00000400
+D RKNN: [15:44:28.436] 49  Conv        649                             INT8      (96,96,1,1)  | 0x00043340 0x00045740 0x00002400
+D RKNN: [15:44:28.436] 49  Conv        650                             INT32     (96)         | 0x00045740 0x00045a40 0x00000300
+D RKNN: [15:44:28.436] 50  Conv        bbox_pred.0.weight              INT8      (4,96,1,1)   | 0x000049c0 0x00004b40 0x00000180
+D RKNN: [15:44:28.436] 50  Conv        bbox_pred.0.bias                INT32     (4)          | 0x00004b40 0x00004c40 0x00000100
+D RKNN: [15:44:28.436] 53  Conv        438_bias_0                      INT32     (96)         | 0x000483c0 0x000485c0 0x00000200
+D RKNN: [15:44:28.436] 55  Conv        down_cls.0.weight               INT8      (96,160,1,1) | 0x00008b40 0x0000c740 0x00003c00
+D RKNN: [15:44:28.436] 55  Conv        down_cls.0.bias                 INT32     (96)         | 0x0000c740 0x0000ca40 0x00000300
+D RKNN: [15:44:28.436] 56  ConvClip    580                             INT8      (1,96,3,3)   | 0x00022c40 0x00022fa0 0x00000360
+D RKNN: [15:44:28.436] 56  ConvClip    581                             INT32     (96)         | 0x00022fc0 0x000233c0 0x00000400
+D RKNN: [15:44:28.436] 57  Conv        583                             INT8      (96,96,1,1)  | 0x000233c0 0x000257c0 0x00002400
+D RKNN: [15:44:28.436] 57  Conv        584                             INT32     (96)         | 0x000257c0 0x00025ac0 0x00000300
+D RKNN: [15:44:28.436] 58  ConvClip    586                             INT8      (1,96,3,3)   | 0x00025ac0 0x00025e20 0x00000360
+D RKNN: [15:44:28.436] 58  ConvClip    587                             INT32     (96)         | 0x00025e40 0x00026240 0x00000400
+D RKNN: [15:44:28.436] 59  Conv        589                             INT8      (96,96,1,1)  | 0x00026240 0x00028640 0x00002400
+D RKNN: [15:44:28.436] 59  Conv        590                             INT32     (96)         | 0x00028640 0x00028940 0x00000300
+D RKNN: [15:44:28.436] 60  ConvClip    592                             INT8      (1,96,3,3)   | 0x00028940 0x00028ca0 0x00000360
+D RKNN: [15:44:28.436] 60  ConvClip    593                             INT32     (96)         | 0x00028cc0 0x000290c0 0x00000400
+D RKNN: [15:44:28.436] 61  Conv        595                             INT8      (96,96,1,1)  | 0x000290c0 0x0002b4c0 0x00002400
+D RKNN: [15:44:28.436] 61  Conv        596                             INT32     (96)         | 0x0002b4c0 0x0002b7c0 0x00000300
+D RKNN: [15:44:28.436] 62  ConvClip    598                             INT8      (1,96,3,3)   | 0x0002b7c0 0x0002bb20 0x00000360
+D RKNN: [15:44:28.436] 62  ConvClip    599                             INT32     (96)         | 0x0002bb40 0x0002bf40 0x00000400
+D RKNN: [15:44:28.436] 63  Conv        601                             INT8      (96,96,1,1)  | 0x0002bf40 0x0002e340 0x00002400
+D RKNN: [15:44:28.436] 63  Conv        602                             INT32     (96)         | 0x0002e340 0x0002e640 0x00000300
+D RKNN: [15:44:28.436] 64  ConvClip    604                             INT8      (1,96,3,3)   | 0x0002e640 0x0002e9a0 0x00000360
+D RKNN: [15:44:28.436] 64  ConvClip    605                             INT32     (96)         | 0x0002e9c0 0x0002edc0 0x00000400
+D RKNN: [15:44:28.436] 65  Conv        607                             INT8      (96,96,1,1)  | 0x0002edc0 0x000311c0 0x00002400
+D RKNN: [15:44:28.436] 65  Conv        608                             INT32     (96)         | 0x000311c0 0x000314c0 0x00000300
+D RKNN: [15:44:28.436] 66  ConvClip    610                             INT8      (1,96,3,3)   | 0x000314c0 0x00031820 0x00000360
+D RKNN: [15:44:28.436] 66  ConvClip    611                             INT32     (96)         | 0x00031840 0x00031c40 0x00000400
+D RKNN: [15:44:28.436] 67  Conv        613                             INT8      (96,96,1,1)  | 0x00031c40 0x00034040 0x00002400
+D RKNN: [15:44:28.436] 67  Conv        614                             INT32     (96)         | 0x00034040 0x00034340 0x00000300
+D RKNN: [15:44:28.436] 68  Conv        cls_logits.0.weight             INT8      (2,96,1,1)   | 0x00004800 0x000048c0 0x000000c0
+D RKNN: [15:44:28.436] 68  Conv        cls_logits.0.bias               INT32     (2)          | 0x000048c0 0x000049c0 0x00000100
+D RKNN: [15:44:28.436] --------------------I rknn building done.
+---------------------------------------------------+---------------------------------
+D RKNN: [15:44:28.436] ----------------------------------------
+D RKNN: [15:44:28.436] Total Internal Memory Size: 286.5KB
+D RKNN: [15:44:28.436] Total Weight Memory Size: 291.438KB
+D RKNN: [15:44:28.436] ----------------------------------------
+D RKNN: [15:44:28.436] <<<<<<<< end: rknn::RKNNMemStatisticsPass
+
+Retrospective rebuild. Exported RKNN SHA-256: ac0d6d76d545444edc9c851003b40cbb664040098bd4481f893e587dc5cc4674  head.rknn

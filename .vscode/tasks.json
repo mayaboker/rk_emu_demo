@@ -1,0 +1,139 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "NanoTrack V3: Play car1 in RK3588 emulator (INT8)",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "nanotrack",
+        "--replay",
+        "int8",
+        "--video",
+        "data/car1.mp4",
+        "--data",
+        "data",
+        "--show"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "OMP_NUM_THREADS": "1",
+          "OPENBLAS_NUM_THREADS": "1"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3: Play car1 on ROCK 5B via SSH (INT8, X11)",
+      "type": "process",
+      "command": "ssh",
+      "args": [
+        "-X",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=8",
+        "radxa@10.0.0.58",
+        "cd ~/projects/nanotracker && exec .venv/bin/python -m nanotrack.board --show"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3: Play car1 with live NPU utilization",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "python",
+        "-m",
+        "nanotrack.npu_monitor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SGLATrack: Play car1 on ROCK 5B with live CPU and NPU utilization",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "deploy/rock5b/sglatrack.sh"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SGLATrack: Play car1 with raw, Kalman and ground-truth boxes on ROCK 5B",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "deploy/rock5b/sglatrack-kalman.sh"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Play car1 on NPU cores 0 and 1",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "deploy/rock5b/nanotrack-kalmannet.sh",
+        "--show"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Play car9 with extended coasting",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "deploy/rock5b/nanotrack-kalmannet.sh",
+        "--show", "--seed", "439", "438", "99", "169"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "NANOTRACK_CLIP": "car9.avi" }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Audit score independence on ROCK 5B",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "deploy/rock5b/nanotrack-kalmannet.sh",
+        "--audit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

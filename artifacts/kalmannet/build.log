@@ -1,0 +1,455 @@
+/home/user/projects/rk_emu_demo/.venv/lib/python3.10/site-packages/rknn/api/rknn.py:51: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  self.rknn_base = RKNNBase(cur_path, verbose)
+I rknn-toolkit2 version: 2.3.2
+I Loading :   0%|                                                            | 0/28 [00:00<?, ?it/s]I Loading : 100%|███████████████████████████████████████████████| 28/28 [00:00<00:00, 132104.06it/s]
+[1;33mW[0m [1;33mload_onnx: The config.mean_values is None, zeros will be set for input 0![0m
+[1;33mW[0m [1;33mload_onnx: The config.std_values is None, ones will be set for input 0![0m
+D base_optimize ...
+D base_optimize done.
+D 
+D fold_constant ...
+D fold_constant done.
+D fold_constant remove nodes = ['/s/Mul_5', '/s/Mul_4', '/s/Mul_3', '/s/Div_1', '/s/Add_1', '/s/Gather_1', '/s/Shape_1', '/s/Mul_2', '/s/Mul_1', '/s/Mul', '/s/Div', '/s/Add', '/s/Gather', '/s/Shape', '/sigma/Mul_5', '/sigma/Mul_4', '/sigma/Mul_3', '/sigma/Div_1', '/sigma/Add_1', '/sigma/Gather_1', '/sigma/Shape_1', '/sigma/Mul_2', '/sigma/Mul_1', '/sigma/Mul', '/sigma/Div', '/sigma/Add', '/sigma/Gather', '/sigma/Shape', '/q/Mul_5', '/q/Mul_4', '/q/Mul_3', '/q/Div_1', '/q/Add_1', '/q/Gather_1', '/q/Shape_1', '/q/Mul_2', '/q/Mul_1', '/q/Mul', '/q/Div', '/q/Add', '/q/Gather', '/q/Shape']
+D Fixed the shape information of some tensor!
+D 
+D correct_ops ...
+D correct_ops done.
+D 
+D fuse_ops ...
+D fuse_ops results:
+D     fuse_split_concat: remove node = ['/Split', '/Concat_1'], add node = ['/Split']
+D     replace_parallel_slice_by_split: remove node = ['/q/Slice', '/q/Slice_1', '/q/Slice_2'], add node = ['/q/Slice_2sp']
+D     replace_parallel_slice_by_split: remove node = ['/q/Slice_3', '/q/Slice_4', '/q/Slice_5'], add node = ['/q/Slice_3_2sp']
+D     replace_parallel_slice_by_split: remove node = ['/sigma/Slice', '/sigma/Slice_1', '/sigma/Slice_2'], add node = ['/sigma/Slice_2sp']
+D     replace_parallel_slice_by_split: remove node = ['/sigma/Slice_3', '/sigma/Slice_4', '/sigma/Slice_5'], add node = ['/sigma/Slice_3_2sp']
+D     replace_parallel_slice_by_split: remove node = ['/s/Slice', '/s/Slice_1', '/s/Slice_2'], add node = ['/s/Slice_2sp']
+D     replace_parallel_slice_by_split: remove node = ['/s/Slice_3', '/s/Slice_4', '/s/Slice_5'], add node = ['/s/Slice_3_2sp']
+D     convert_flatten_to_reshape: remove node = ['/Flatten'], add node = ['/Flatten_2rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/Flatten_output_0_rs', '/Split_mr_concat-rs', '/Split_output_2-rs', '/Split_output_3-rs', '/Split_output_4-rs', '/Split_output_5-rs', '/Split_output_6-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc7/fc7.0/Gemm'], add node = ['/Split_mr_concat_tp', '/Split_mr_concat_tp_rs', '/fc7/fc7.0/Gemm#1', '/fc7/fc7.0/Gemm_output_0_mm_tp', '/fc7/fc7.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc7/fc7.0/Gemm_output_0_rs', '/fc7/fc7.1/Relu_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc6/fc6.0/Gemm'], add node = ['/Split_output_2_tp', '/Split_output_2_tp_rs', '/fc6/fc6.0/Gemm#1', '/fc6/fc6.0/Gemm_output_0_mm_tp', '/fc6/fc6.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc6/fc6.0/Gemm_output_0_rs', '/fc6/fc6.1/Relu_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc5/fc5.0/Gemm'], add node = ['/Split_output_3_tp', '/Split_output_3_tp_rs', '/fc5/fc5.0/Gemm#1', '/fc5/fc5.0/Gemm_output_0_mm_tp', '/fc5/fc5.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc5/fc5.0/Gemm_output_0_rs', '/fc5/fc5.1/Relu_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/q/input/Gemm'], add node = ['/fc5/fc5.1/Relu_output_0_tp', '/fc5/fc5.1/Relu_output_0_tp_rs', '/q/input/Gemm#1', '/q/input/Gemm_output_0_mm_tp', '/q/input/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/q/input/Gemm_output_0_rs', '/q/Slice_output_0-rs', '/q/Slice_1_output_0-rs', '/q/Slice_2_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/q/hidden/Gemm'], add node = ['/Split_output_4_tp', '/Split_output_4_tp_rs', '/q/hidden/Gemm#1', '/q/hidden/Gemm_output_0_mm_tp', '/q/hidden/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/q/hidden/Gemm_output_0_rs', '/q/Slice_3_output_0-rs', '/q/Slice_4_output_0-rs', '/q/Slice_5_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/q/Slice_output_0_rs', '/q/Slice_3_output_0_rs', '/q/Add_2_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/q/Add_2_output_0_rs', '/q/Sigmoid_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/q/Slice_1_output_0_rs', '/q/Slice_4_output_0_rs', '/q/Add_4_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/q/Add_4_output_0_rs', '/q/Sigmoid_1_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/q/Sigmoid_output_0_rs', '/q/Slice_5_output_0_rs', '/q/Mul_6_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/q/Slice_2_output_0_rs', '/q/Mul_6_output_0_rs', '/q/Add_3_output_0-rs']
+D     unsqueeze_to_4d_tanh: remove node = [], add node = ['/q/Add_3_output_0_rs', '/q/Tanh_output_0-rs']
+D     unsqueeze_to_4d_sub: remove node = [], add node = ['/Split_output_4_rs', '/q/Tanh_output_0_rs', '/q/Sub_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/q/Sigmoid_1_output_0_rs', '/q/Sub_output_0_rs', '/q/Mul_7_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/q/Tanh_output_0_rs#1', '/q/Mul_7_output_0_rs', '/q/Add_5_output_0-rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/q/Add_5_output_0_rs', '/fc6/fc6.1/Relu_output_0_rs', '/Concat_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/sigma/input/Gemm'], add node = ['/Concat_output_0_tp', '/Concat_output_0_tp_rs', '/sigma/input/Gemm#1', '/sigma/input/Gemm_output_0_mm_tp', '/sigma/input/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/sigma/input/Gemm_output_0_rs', '/sigma/Slice_output_0-rs', '/sigma/Slice_1_output_0-rs', '/sigma/Slice_2_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/sigma/hidden/Gemm'], add node = ['/Split_output_5_tp', '/Split_output_5_tp_rs', '/sigma/hidden/Gemm#1', '/sigma/hidden/Gemm_output_0_mm_tp', '/sigma/hidden/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/sigma/hidden/Gemm_output_0_rs', '/sigma/Slice_3_output_0-rs', '/sigma/Slice_4_output_0-rs', '/sigma/Slice_5_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/sigma/Slice_output_0_rs', '/sigma/Slice_3_output_0_rs', '/sigma/Add_2_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/sigma/Add_2_output_0_rs', '/sigma/Sigmoid_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/sigma/Slice_1_output_0_rs', '/sigma/Slice_4_output_0_rs', '/sigma/Add_4_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/sigma/Add_4_output_0_rs', '/sigma/Sigmoid_1_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/sigma/Sigmoid_output_0_rs', '/sigma/Slice_5_output_0_rs', '/sigma/Mul_6_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/sigma/Slice_2_output_0_rs', '/sigma/Mul_6_output_0_rs', '/sigma/Add_3_output_0-rs']
+D     unsqueeze_to_4d_tanh: remove node = [], add node = ['/sigma/Add_3_output_0_rs', '/sigma/Tanh_output_0-rs']
+D     unsqueeze_to_4d_sub: remove node = [], add node = ['/Split_output_5_rs', '/sigma/Tanh_output_0_rs', '/sigma/Sub_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/sigma/Sigmoid_1_output_0_rs', '/sigma/Sub_output_0_rs', '/sigma/Mul_7_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/sigma/Tanh_output_0_rs#1', '/sigma/Mul_7_output_0_rs', '/sigma/Add_5_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc1/fc1.0/Gemm'], add node = ['/sigma/Add_5_output_0_tp', '/sigma/Add_5_output_0_tp_rs', '/fc1/fc1.0/Gemm#1', '/fc1/fc1.0/Gemm_output_0_mm_tp', '/fc1/fc1.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc1/fc1.0/Gemm_output_0_rs', '/fc1/fc1.1/Relu_output_0-rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/fc1/fc1.1/Relu_output_0_rs', '/fc7/fc7.1/Relu_output_0_rs', '/Concat_2_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/s/input/Gemm'], add node = ['/Concat_2_output_0_tp', '/Concat_2_output_0_tp_rs', '/s/input/Gemm#1', '/s/input/Gemm_output_0_mm_tp', '/s/input/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/s/input/Gemm_output_0_rs', '/s/Slice_output_0-rs', '/s/Slice_1_output_0-rs', '/s/Slice_2_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/s/hidden/Gemm'], add node = ['/Split_output_6_tp', '/Split_output_6_tp_rs', '/s/hidden/Gemm#1', '/s/hidden/Gemm_output_0_mm_tp', '/s/hidden/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_split: remove node = [], add node = ['/s/hidden/Gemm_output_0_rs', '/s/Slice_3_output_0-rs', '/s/Slice_4_output_0-rs', '/s/Slice_5_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/s/Slice_output_0_rs', '/s/Slice_3_output_0_rs', '/s/Add_2_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/s/Add_2_output_0_rs', '/s/Sigmoid_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/s/Slice_1_output_0_rs', '/s/Slice_4_output_0_rs', '/s/Add_4_output_0-rs']
+D     unsqueeze_to_4d_sigmoid: remove node = [], add node = ['/s/Add_4_output_0_rs', '/s/Sigmoid_1_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/s/Sigmoid_output_0_rs', '/s/Slice_5_output_0_rs', '/s/Mul_6_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/s/Slice_2_output_0_rs', '/s/Mul_6_output_0_rs', '/s/Add_3_output_0-rs']
+D     unsqueeze_to_4d_tanh: remove node = [], add node = ['/s/Add_3_output_0_rs', '/s/Tanh_output_0-rs']
+D     unsqueeze_to_4d_sub: remove node = [], add node = ['/Split_output_6_rs', '/s/Tanh_output_0_rs', '/s/Sub_output_0-rs']
+D     unsqueeze_to_4d_mul: remove node = [], add node = ['/s/Sigmoid_1_output_0_rs', '/s/Sub_output_0_rs', '/s/Mul_7_output_0-rs']
+D     unsqueeze_to_4d_add: remove node = [], add node = ['/s/Tanh_output_0_rs#1', '/s/Mul_7_output_0_rs', '/s/Add_5_output_0-rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/sigma/Add_5_output_0_rs', '/s/Add_5_output_0_rs', '/Concat_3_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc2/fc2.0/fc2.0.0/Gemm'], add node = ['/Concat_3_output_0_tp', '/Concat_3_output_0_tp_rs', '/fc2/fc2.0/fc2.0.0/Gemm#1', '/fc2/fc2.0/fc2.0.0/Gemm_output_0_mm_tp', '/fc2/fc2.0/fc2.0.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc2/fc2.0/fc2.0.0/Gemm_output_0_rs', '/fc2/fc2.0/fc2.0.1/Relu_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc2/fc2.1/Gemm'], add node = ['/fc2/fc2.0/fc2.0.1/Relu_output_0_tp', '/fc2/fc2.0/fc2.0.1/Relu_output_0_tp_rs', '/fc2/fc2.1/Gemm#1', '/fc2/fc2.1/Gemm_output_0_mm_tp', '/fc2/fc2.1/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/s/Add_5_output_0_rs#1', '/fc2/fc2.1/Gemm_output_0_rs', '/Concat_4_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc3/fc3.0/Gemm'], add node = ['/Concat_4_output_0_tp', '/Concat_4_output_0_tp_rs', '/fc3/fc3.0/Gemm#1', '/fc3/fc3.0/Gemm_output_0_mm_tp', '/fc3/fc3.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc3/fc3.0/Gemm_output_0_rs', '/fc3/fc3.1/Relu_output_0-rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/sigma/Add_5_output_0_rs#1', '/fc3/fc3.1/Relu_output_0_rs', '/Concat_5_output_0-rs']
+D     convert_gemm_by_exmatmul: remove node = ['/fc4/fc4.0/Gemm'], add node = ['/Concat_5_output_0_tp', '/Concat_5_output_0_tp_rs', '/fc4/fc4.0/Gemm#1', '/fc4/fc4.0/Gemm_output_0_mm_tp', '/fc4/fc4.0/Gemm_output_0_mm_tp_rs']
+D     unsqueeze_to_4d_relu: remove node = [], add node = ['/fc4/fc4.0/Gemm_output_0_rs', '/fc4/fc4.1/Relu_output_0-rs']
+D     unsqueeze_to_4d_concat: remove node = [], add node = ['/fc2/fc2.1/Gemm_output_0_rs#1', '/q/Add_5_output_0_rs#1', '/fc4/fc4.1/Relu_output_0_rs', '/s/Add_5_output_0_rs#2', '/Concat_6_output_0-rs']
+D     convert_unsqueeze_to_reshape: remove node = ['/Unsqueeze'], add node = ['/Unsqueeze_2rs']
+D     convert_unsqueeze_to_reshape: remove node = ['/Unsqueeze_1'], add node = ['/Unsqueeze_1_2rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_mr_concat_rs', '/Split_mr_concat_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_output_2_rs', '/Split_output_2_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_output_3_rs', '/Split_output_3_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/fc5/fc5.1/Relu_output_0_rs', '/fc5/fc5.1/Relu_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_output_4_rs#1', '/Split_output_4_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Concat_output_0_rs', '/Concat_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_output_5_rs#1', '/Split_output_5_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/sigma/Add_5_output_0_rs#2', '/sigma/Add_5_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Concat_2_output_0_rs', '/Concat_2_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Split_output_6_rs#1', '/Split_output_6_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Concat_3_output_0_rs', '/Concat_3_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/fc2/fc2.0/fc2.0.1/Relu_output_0_rs', '/fc2/fc2.0/fc2.0.1/Relu_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Concat_4_output_0_rs', '/Concat_4_output_0_tp-rs']
+D     unsqueeze_to_4d_transpose: remove node = [], add node = ['/Concat_5_output_0_rs', '/Concat_5_output_0_tp-rs']
+D     bypass_two_reshape: remove node = ['/Flatten_output_0_rs', '/Flatten_2rs', '/Split_mr_concat_rs', '/Split_mr_concat-rs']
+D     fuse_transpose_reshape: remove node = ['/Split_mr_concat_tp', '/fc7/fc7.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc7/fc7.1/Relu_output_0_rs', '/fc7/fc7.1/Relu_output_0-rs', '/Split_output_2_rs', '/Split_output_2-rs']
+D     fuse_transpose_reshape: remove node = ['/Split_output_2_tp', '/fc6/fc6.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc6/fc6.1/Relu_output_0_rs', '/fc6/fc6.1/Relu_output_0-rs', '/Split_output_3_rs', '/Split_output_3-rs']
+D     fuse_transpose_reshape: remove node = ['/Split_output_3_tp', '/fc5/fc5.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc5/fc5.1/Relu_output_0_rs', '/fc5/fc5.1/Relu_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/fc5/fc5.1/Relu_output_0_tp', '/q/input/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/q/Slice_output_0_rs', '/q/Slice_output_0-rs', '/q/Slice_1_output_0_rs', '/q/Slice_1_output_0-rs', '/q/Slice_2_output_0_rs', '/q/Slice_2_output_0-rs', '/Split_output_4_rs#1', '/Split_output_4_rs', '/Split_output_4-rs', '/q/Sub_output_0_rs', '/q/Sub_output_0-rs', '/q/Mul_7_output_0_rs', '/q/Mul_7_output_0-rs', '/q/Add_5_output_0_rs#1', '/q/Add_5_output_0_rs', '/q/Add_5_output_0-rs', '/Concat_output_0_rs', '/Concat_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Concat_output_0_tp', '/sigma/input/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/sigma/Slice_output_0_rs', '/sigma/Slice_output_0-rs', '/sigma/Slice_1_output_0_rs', '/sigma/Slice_1_output_0-rs', '/sigma/Slice_2_output_0_rs', '/sigma/Slice_2_output_0-rs', '/Split_output_5_rs#1', '/Split_output_5_rs', '/Split_output_5-rs', '/sigma/Sub_output_0_rs', '/sigma/Sub_output_0-rs', '/sigma/Mul_7_output_0_rs', '/sigma/Mul_7_output_0-rs', '/sigma/Add_5_output_0_rs#2', '/sigma/Add_5_output_0_rs#1', '/sigma/Add_5_output_0_rs', '/sigma/Add_5_output_0-rs', '/Split_output_6_rs#1', '/Split_output_6_rs', '/Split_output_6-rs', '/s/Sub_output_0_rs', '/s/Sub_output_0-rs', '/s/Mul_7_output_0_rs', '/s/Mul_7_output_0-rs', '/s/Add_5_output_0_rs#2', '/s/Add_5_output_0_rs#1', '/s/Add_5_output_0_rs', '/s/Add_5_output_0-rs', '/Concat_3_output_0_rs', '/Concat_3_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Concat_3_output_0_tp', '/fc2/fc2.0/fc2.0.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc2/fc2.0/fc2.0.1/Relu_output_0_rs', '/fc2/fc2.0/fc2.0.1/Relu_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/fc2/fc2.0/fc2.0.1/Relu_output_0_tp', '/fc2/fc2.1/Gemm_output_0_mm_tp']
+D     remove_parallel_reshape: remove node = ['/fc2/fc2.1/Gemm_output_0_rs#1', '/fc2/fc2.1/Gemm_output_0_rs'], add node = ['/fc2/fc2.1/Gemm_output_0_rs#1']
+D     bypass_two_reshape: remove node = ['/Concat_4_output_0_rs', '/Concat_4_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Concat_4_output_0_tp', '/fc3/fc3.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc3/fc3.1/Relu_output_0_rs', '/fc3/fc3.1/Relu_output_0-rs', '/Concat_5_output_0_rs', '/Concat_5_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Concat_5_output_0_tp', '/fc4/fc4.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc4/fc4.1/Relu_output_0_rs', '/fc4/fc4.1/Relu_output_0-rs']
+D     fuse_two_reshape: remove node = ['/Concat_6_output_0-rs']
+D     bypass_two_reshape: remove node = ['/Split_mr_concat_tp_rs', '/Split_mr_concat_tp-rs', '/fc7/fc7.0/Gemm_output_0_rs', '/fc7/fc7.0/Gemm_output_0_mm_tp_rs', '/Split_output_2_tp_rs', '/Split_output_2_tp-rs', '/fc6/fc6.0/Gemm_output_0_rs', '/fc6/fc6.0/Gemm_output_0_mm_tp_rs', '/Split_output_3_tp_rs', '/Split_output_3_tp-rs', '/fc5/fc5.0/Gemm_output_0_rs', '/fc5/fc5.0/Gemm_output_0_mm_tp_rs', '/fc5/fc5.1/Relu_output_0_tp_rs', '/fc5/fc5.1/Relu_output_0_tp-rs', '/q/input/Gemm_output_0_rs', '/q/input/Gemm_output_0_mm_tp_rs']
+D     fuse_transpose_reshape: remove node = ['/Split_output_4_tp', '/q/hidden/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/q/Slice_3_output_0_rs', '/q/Slice_3_output_0-rs', '/q/Add_2_output_0_rs', '/q/Add_2_output_0-rs', '/q/Sigmoid_output_0_rs', '/q/Sigmoid_output_0-rs', '/q/Slice_4_output_0_rs', '/q/Slice_4_output_0-rs', '/q/Add_4_output_0_rs', '/q/Add_4_output_0-rs', '/q/Sigmoid_1_output_0_rs', '/q/Sigmoid_1_output_0-rs', '/q/Slice_5_output_0_rs', '/q/Slice_5_output_0-rs', '/q/Mul_6_output_0_rs', '/q/Mul_6_output_0-rs', '/q/Add_3_output_0_rs', '/q/Add_3_output_0-rs', '/q/Tanh_output_0_rs#1', '/q/Tanh_output_0_rs', '/q/Tanh_output_0-rs', '/Concat_output_0_tp_rs', '/Concat_output_0_tp-rs', '/sigma/input/Gemm_output_0_rs', '/sigma/input/Gemm_output_0_mm_tp_rs']
+D     fuse_transpose_reshape: remove node = ['/Split_output_5_tp', '/sigma/hidden/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/sigma/Slice_3_output_0_rs', '/sigma/Slice_3_output_0-rs', '/sigma/Add_2_output_0_rs', '/sigma/Add_2_output_0-rs', '/sigma/Sigmoid_output_0_rs', '/sigma/Sigmoid_output_0-rs', '/sigma/Slice_4_output_0_rs', '/sigma/Slice_4_output_0-rs', '/sigma/Add_4_output_0_rs', '/sigma/Add_4_output_0-rs', '/sigma/Sigmoid_1_output_0_rs', '/sigma/Sigmoid_1_output_0-rs', '/sigma/Slice_5_output_0_rs', '/sigma/Slice_5_output_0-rs', '/sigma/Mul_6_output_0_rs', '/sigma/Mul_6_output_0-rs', '/sigma/Add_3_output_0_rs', '/sigma/Add_3_output_0-rs', '/sigma/Tanh_output_0_rs#1', '/sigma/Tanh_output_0_rs', '/sigma/Tanh_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/sigma/Add_5_output_0_tp', '/fc1/fc1.0/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/fc1/fc1.1/Relu_output_0_rs', '/fc1/fc1.1/Relu_output_0-rs', '/Concat_2_output_0_rs', '/Concat_2_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Concat_2_output_0_tp', '/s/input/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/s/Slice_output_0_rs', '/s/Slice_output_0-rs', '/s/Slice_1_output_0_rs', '/s/Slice_1_output_0-rs', '/s/Slice_2_output_0_rs', '/s/Slice_2_output_0-rs']
+D     fuse_transpose_reshape: remove node = ['/Split_output_6_tp', '/s/hidden/Gemm_output_0_mm_tp']
+D     bypass_two_reshape: remove node = ['/s/Slice_3_output_0_rs', '/s/Slice_3_output_0-rs', '/s/Add_2_output_0_rs', '/s/Add_2_output_0-rs', '/s/Sigmoid_output_0_rs', '/s/Sigmoid_output_0-rs', '/s/Slice_4_output_0_rs', '/s/Slice_4_output_0-rs', '/s/Add_4_output_0_rs', '/s/Add_4_output_0-rs', '/s/Sigmoid_1_output_0_rs', '/s/Sigmoid_1_output_0-rs', '/s/Slice_5_output_0_rs', '/s/Slice_5_output_0-rs', '/s/Mul_6_output_0_rs', '/s/Mul_6_output_0-rs', '/s/Add_3_output_0_rs', '/s/Add_3_output_0-rs', '/s/Tanh_output_0_rs#1', '/s/Tanh_output_0_rs', '/s/Tanh_output_0-rs', '/Concat_3_output_0_tp_rs', '/Concat_3_output_0_tp-rs', '/fc2/fc2.0/fc2.0.0/Gemm_output_0_rs', '/fc2/fc2.0/fc2.0.0/Gemm_output_0_mm_tp_rs', '/fc2/fc2.0/fc2.0.1/Relu_output_0_tp_rs', '/fc2/fc2.0/fc2.0.1/Relu_output_0_tp-rs', '/fc2/fc2.1/Gemm_output_0_rs#1', '/fc2/fc2.1/Gemm_output_0_mm_tp_rs', '/Concat_4_output_0_tp_rs', '/Concat_4_output_0_tp-rs', '/fc3/fc3.0/Gemm_output_0_rs', '/fc3/fc3.0/Gemm_output_0_mm_tp_rs', '/Concat_5_output_0_tp_rs', '/Concat_5_output_0_tp-rs', '/fc4/fc4.0/Gemm_output_0_rs', '/fc4/fc4.0/Gemm_output_0_mm_tp_rs', '/Unsqueeze_1_2rs', '/Unsqueeze_2rs']
+D     bypass_two_reshape: remove node = ['/Split_output_4_tp_rs', '/Split_output_4_tp-rs', '/q/hidden/Gemm_output_0_rs', '/q/hidden/Gemm_output_0_mm_tp_rs', '/Split_output_5_tp_rs', '/Split_output_5_tp-rs', '/sigma/hidden/Gemm_output_0_rs', '/sigma/hidden/Gemm_output_0_mm_tp_rs', '/sigma/Add_5_output_0_tp_rs', '/sigma/Add_5_output_0_tp-rs', '/fc1/fc1.0/Gemm_output_0_rs', '/fc1/fc1.0/Gemm_output_0_mm_tp_rs', '/Concat_2_output_0_tp_rs', '/Concat_2_output_0_tp-rs', '/s/input/Gemm_output_0_rs', '/s/input/Gemm_output_0_mm_tp_rs', '/Split_output_6_tp_rs', '/Split_output_6_tp-rs', '/s/hidden/Gemm_output_0_rs', '/s/hidden/Gemm_output_0_mm_tp_rs']
+D     convert_exmatmul_to_conv: remove node = ['/fc7/fc7.0/Gemm#1'], add node = ['/fc7/fc7.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc6/fc6.0/Gemm#1'], add node = ['/fc6/fc6.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc5/fc5.0/Gemm#1'], add node = ['/fc5/fc5.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/q/input/Gemm#1'], add node = ['/q/input/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/q/hidden/Gemm#1'], add node = ['/q/hidden/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/sigma/input/Gemm#1'], add node = ['/sigma/input/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/sigma/hidden/Gemm#1'], add node = ['/sigma/hidden/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc1/fc1.0/Gemm#1'], add node = ['/fc1/fc1.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/s/input/Gemm#1'], add node = ['/s/input/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/s/hidden/Gemm#1'], add node = ['/s/hidden/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc2/fc2.0/fc2.0.0/Gemm#1'], add node = ['/fc2/fc2.0/fc2.0.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc2/fc2.1/Gemm#1'], add node = ['/fc2/fc2.1/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc3/fc3.0/Gemm#1'], add node = ['/fc3/fc3.0/Gemm#2']
+D     convert_exmatmul_to_conv: remove node = ['/fc4/fc4.0/Gemm#1'], add node = ['/fc4/fc4.0/Gemm#2']
+D     fold_constant ...
+D     fold_constant done.
+D fuse_ops done.
+D 
+D sparse_weight ...
+D sparse_weight done.
+D 
+D recover_const_share ...
+D recover_const_share done.
+D 
+I rknn building ...
+I RKNN: [17:35:10.661] compress = 0, conv_eltwise_activation_fuse = 1, global_fuse = 1, multi-core-model-mode = 7, output_optimize = 1, layout_match = 1, enable_argb_group = 0, op_group_sram_opt = 0, enable_flash_attention = 0, op_group_nbuf_opt = 0, safe_fuse = 0
+I RKNN: librknnc version: 2.3.2 (e045de294f@2025-04-07T19:48:25)
+D RKNN: [17:35:10.664] RKNN is invoked
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNExtractCustomOpAttrs
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNSetOpTargetPass
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNSetOpTargetPass
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNBindNorm
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNBindNorm
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNEliminateQATDataConvert
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNEliminateQATDataConvert
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNConvStrideFixPass
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNConvStrideFixPass
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNTileGroupConv
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNTileGroupConv
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNAddConvBias
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNAddConvBias
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNTileChannel
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNTileChannel
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNDuplicateWeightPass
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNDuplicateWeightPass
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNInitRNNConst
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNInitRNNConst
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNPerChannelPrep
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNPerChannelPrep
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNBnQuant
+D RKNN: [17:35:10.676] <<<<<<<< end: rknn::RKNNBnQuant
+D RKNN: [17:35:10.676] >>>>>> start: rknn::RKNNFuseOptimizerPass
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNFuseOptimizerPass
+D RKNN: [17:35:10.677] >>>>>> start: rknn::RKNNTurnAutoPad
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNTurnAutoPad
+D RKNN: [17:35:10.677] >>>>>> start: rknn::RKNNInitCastConst
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNInitCastConst
+D RKNN: [17:35:10.677] >>>>>> start: rknn::RKNNMultiSurfacePass
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNMultiSurfacePass
+D RKNN: [17:35:10.677] >>>>>> start: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNReplaceConstantTensorPass
+D RKNN: [17:35:10.677] >>>>>> start: rknn::RKNNSubgraphManager
+D RKNN: [17:35:10.677] <<<<<<<< end: rknn::RKNNSubgraphManager
+D RKNN: [17:35:10.677] >>>>>> start: OpEmit
+D RKNN: [17:35:10.678] <<<<<<<< end: OpEmit
+D RKNN: [17:35:10.678] >>>>>> start: rknn::RKNNAddFirstConv
+D RKNN: [17:35:10.678] <<<<<<<< end: rknn::RKNNAddFirstConv
+D RKNN: [17:35:10.678] >>>>>> start: rknn::RKNNTilingPass
+D RKNN: [17:35:10.678] <<<<<<<< end: rknn::RKNNTilingPass
+D RKNN: [17:35:10.678] >>>>>> start: rknn::RKNNLayoutMatchPass
+D RKNN: [17:35:10.678] <<<<<<<< end: rknn::RKNNLayoutMatchPass
+D RKNN: [17:35:10.678] >>>>>> start: rknn::RKNNAddSecondaryNode
+D RKNN: [17:35:10.678] <<<<<<<< end: rknn::RKNNAddSecondaryNode
+D RKNN: [17:35:10.678] >>>>>> start: rknn::RKNNAllocateConvCachePass
+D RKNN: [17:35:10.678] <<<<<<<< end: rknn::RKNNAllocateConvCachePass
+D RKNN: [17:35:10.678] >>>>>> start: OpEmit
+D RKNN: [17:35:10.681] <<<<<<<< end: OpEmit
+D RKNN: [17:35:10.681] >>>>>> start: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [17:35:10.681] <<<<<<<< end: rknn::RKNNSubGraphMemoryPlanPass
+D RKNN: [17:35:10.681] >>>>>> start: rknn::RKNNProfileAnalysisPass
+D RKNN: [17:35:10.681] <<<<<<<< end: rknn::RKNNProfileAnalysisPass
+D RKNN: [17:35:10.682] >>>>>> start: rknn::RKNNOperatorIdGenPass
+D RKNN: [17:35:10.682] <<<<<<<< end: rknn::RKNNOperatorIdGenPass
+D RKNN: [17:35:10.682] >>>>>> start: rknn::RKNNWeightTransposePass
+W RKNN: [17:35:10.682] Warning: Tensor onnx::Split_30 need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor onnx::Split_30 need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /q/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /q/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /q/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /q/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /sigma/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /sigma/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /sigma/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /sigma/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /s/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /s/Slice_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /s/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+W RKNN: [17:35:10.682] Warning: Tensor /s/Slice_3_2sp_split need parameter qtype, type is set to float16 by default!
+D RKNN: [17:35:10.682] <<<<<<<< end: rknn::RKNNWeightTransposePass
+D RKNN: [17:35:10.682] >>>>>> start: rknn::RKNNCPUWeightTransposePass
+D RKNN: [17:35:10.682] <<<<<<<< end: rknn::RKNNCPUWeightTransposePass
+D RKNN: [17:35:10.682] >>>>>> start: rknn::RKNNModelBuildPass
+D RKNN: [17:35:10.688] <<<<<<<< end: rknn::RKNNModelBuildPass
+D RKNN: [17:35:10.688] >>>>>> start: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691]                                                         Network Layer Information Table                                                      
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691] ID   OpType             DataType Target InputShape                               OutputShape            Cycles(DDR/NPU/Total)    RW(KB)       FullName        
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691] 0    InputOperator      FLOAT16  CPU    \                                        (1,64,1,1)             0/0/0                    0            InputOperator:features_and_memory
+D RKNN: [17:35:10.691] 1    Split              FLOAT16  NPU    (1,64,1,1),(6)                           (1,8,1,1),...          0/0/0                    0            Split:/Split    
+D RKNN: [17:35:10.691] 2    Conv               FLOAT16  NPU    (1,16,1,1),(48,16,1,1),(48)              (1,48,1,1)             79/96/96                 1            Conv:/q/hidden/Gemm#2
+D RKNN: [17:35:10.691] 3    Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/q/Slice_3_2sp
+D RKNN: [17:35:10.691] 4    Conv               FLOAT16  NPU    (1,16,1,1),(48,16,1,1),(48)              (1,48,1,1)             79/96/96                 1            Conv:/sigma/hidden/Gemm#2
+D RKNN: [17:35:10.691] 5    Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/sigma/Slice_3_2sp
+D RKNN: [17:35:10.691] 6    Conv               FLOAT16  NPU    (1,16,1,1),(48,16,1,1),(48)              (1,48,1,1)             79/96/96                 1            Conv:/s/hidden/Gemm#2
+D RKNN: [17:35:10.691] 7    Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/s/Slice_3_2sp
+D RKNN: [17:35:10.691] 8    ConvRelu           FLOAT16  NPU    (1,8,1,1),(16,8,1,1),(16)                (1,16,1,1)             16/32/32                 0            Conv:/fc7/fc7.0/Gemm#2
+D RKNN: [17:35:10.691] 9    ConvRelu           FLOAT16  NPU    (1,4,1,1),(8,4,1,1),(8)                  (1,8,1,1)              10/32/32                 0            Conv:/fc6/fc6.0/Gemm#2
+D RKNN: [17:35:10.691] 10   ConvRelu           FLOAT16  NPU    (1,4,1,1),(8,4,1,1),(8)                  (1,8,1,1)              10/32/32                 0            Conv:/fc5/fc5.0/Gemm#2
+D RKNN: [17:35:10.691] 11   Conv               FLOAT16  NPU    (1,8,1,1),(48,8,1,1),(48)                (1,48,1,1)             46/96/96                 0            Conv:/q/input/Gemm#2
+D RKNN: [17:35:10.691] 12   Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/q/Slice_2sp
+D RKNN: [17:35:10.691] 13   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/q/Add_2    
+D RKNN: [17:35:10.691] 14   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/q/Sigmoid
+D RKNN: [17:35:10.691] 15   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/q/Add_4    
+D RKNN: [17:35:10.691] 16   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/q/Sigmoid_1
+D RKNN: [17:35:10.691] 17   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/q/Mul_6    
+D RKNN: [17:35:10.691] 18   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/q/Add_3    
+D RKNN: [17:35:10.691] 19   Tanh               FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Tanh:/q/Tanh    
+D RKNN: [17:35:10.691] 20   Sub                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Sub:/q/Sub      
+D RKNN: [17:35:10.691] 21   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/q/Mul_7    
+D RKNN: [17:35:10.691] 22   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/q/Add_5    
+D RKNN: [17:35:10.691] 23   Concat             FLOAT16  NPU    (1,16,1,1),(1,8,1,1)                     (1,24,1,1)             0/0/0                    0            Concat:/Concat  
+D RKNN: [17:35:10.691] 24   Conv               FLOAT16  NPU    (1,24,1,1),(48,24,1,1),(48)              (1,48,1,1)             145/96/145               3            Conv:/sigma/input/Gemm#2
+D RKNN: [17:35:10.691] 25   Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/sigma/Slice_2sp
+D RKNN: [17:35:10.691] 26   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/sigma/Add_2
+D RKNN: [17:35:10.691] 27   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/sigma/Sigmoid
+D RKNN: [17:35:10.691] 28   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/sigma/Add_4
+D RKNN: [17:35:10.691] 29   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/sigma/Sigmoid_1
+D RKNN: [17:35:10.691] 30   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/sigma/Mul_6
+D RKNN: [17:35:10.691] 31   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/sigma/Add_3
+D RKNN: [17:35:10.691] 32   Tanh               FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Tanh:/sigma/Tanh
+D RKNN: [17:35:10.691] 33   Sub                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Sub:/sigma/Sub  
+D RKNN: [17:35:10.691] 34   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/sigma/Mul_7
+D RKNN: [17:35:10.691] 35   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/sigma/Add_5
+D RKNN: [17:35:10.691] 36   ConvRelu           FLOAT16  NPU    (1,16,1,1),(16,16,1,1),(16)              (1,16,1,1)             28/32/32                 0            Conv:/fc1/fc1.0/Gemm#2
+D RKNN: [17:35:10.691] 37   Concat             FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,32,1,1)             0/0/0                    0            Concat:/Concat_2
+D RKNN: [17:35:10.691] 38   Conv               FLOAT16  NPU    (1,32,1,1),(48,32,1,1),(48)              (1,48,1,1)             145/96/145               3            Conv:/s/input/Gemm#2
+D RKNN: [17:35:10.691] 39   Split              FLOAT16  NPU    (1,48,1,1),(3)                           (1,16,1,1),...         0/0/0                    0            Split:/s/Slice_2sp
+D RKNN: [17:35:10.691] 40   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/s/Add_2    
+D RKNN: [17:35:10.691] 41   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/s/Sigmoid
+D RKNN: [17:35:10.691] 42   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/s/Add_4    
+D RKNN: [17:35:10.691] 43   Sigmoid            FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Sigmoid:/s/Sigmoid_1
+D RKNN: [17:35:10.691] 44   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/s/Mul_6    
+D RKNN: [17:35:10.691] 45   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/s/Add_3    
+D RKNN: [17:35:10.691] 46   Tanh               FLOAT16  NPU    (1,16,1,1)                               (1,16,1,1)             0/0/0                    0            Tanh:/s/Tanh    
+D RKNN: [17:35:10.691] 47   Sub                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Sub:/s/Sub      
+D RKNN: [17:35:10.691] 48   Mul                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Mul:/s/Mul_7    
+D RKNN: [17:35:10.691] 49   Add                FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,16,1,1)             0/0/0                    0            Add:/s/Add_5    
+D RKNN: [17:35:10.691] 50   Concat             FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,32,1,1)             0/0/0                    0            Concat:/Concat_3
+D RKNN: [17:35:10.691] 51   ConvRelu           FLOAT16  NPU    (1,32,1,1),(64,32,1,1),(64)              (1,64,1,1)             193/128/193              4            Conv:/fc2/fc2.0/fc2.0.0/Gemm#2
+D RKNN: [17:35:10.691] 52   Conv               FLOAT16  NPU    (1,64,1,1),(16,64,1,1),(16)              (1,16,1,1)             97/32/97                 2            Conv:/fc2/fc2.1/Gemm#2
+D RKNN: [17:35:10.691] 53   Concat             FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,32,1,1)             0/0/0                    0            Concat:/Concat_4
+D RKNN: [17:35:10.691] 54   ConvRelu           FLOAT16  NPU    (1,32,1,1),(16,32,1,1),(16)              (1,16,1,1)             51/32/51                 1            Conv:/fc3/fc3.0/Gemm#2
+D RKNN: [17:35:10.691] 55   Concat             FLOAT16  NPU    (1,16,1,1),(1,16,1,1)                    (1,32,1,1)             0/0/0                    0            Concat:/Concat_5
+D RKNN: [17:35:10.691] 56   ConvRelu           FLOAT16  NPU    (1,32,1,1),(16,32,1,1),(16)              (1,16,1,1)             51/32/51                 1            Conv:/fc4/fc4.0/Gemm#2
+D RKNN: [17:35:10.691] 57   Concat             FLOAT16  NPU    (1,16,1,1),(1,16,1,1),(1,16,1,1),...     (1,64,1,1)             0/0/0                    0            Concat:/Concat_6
+D RKNN: [17:35:10.691] 58   OutputOperator     FLOAT16  CPU    (1,64,1,1)                               \                      0/0/0                    0            OutputOperator:gain_and_memory
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691] <<<<<<<< end: rknn::RKNNModelRegCmdbuildPass
+D RKNN: [17:35:10.691] >>>>>> start: rknn::RKNNModelExportPass
+D RKNN: [17:35:10.691] Export RKNN model to /tmp/tmpe05xjhw1/check.rknn
+D RKNN: [17:35:10.691] <<<<<<<< end: rknn::RKNNModelExportPass
+D RKNN: [17:35:10.691] >>>>>> start: rknn::RKNNMemStatisticsPass
+D RKNN: [17:35:10.691] ------------------------------------------------------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691]                                               Feature Tensor Information Table                                     
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.691] ID  User           Tensor                              DataType  DataFormat   OrigShape    NativeShape  |     [Start       End)       Size
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.691] 1   Split          features_and_memory                 FLOAT16   NC1HWC2      (1,64,1,1)   (1,32,1,1,8) | 0x00000000 0x00000080 0x00000080
+D RKNN: [17:35:10.691] 2   Conv           /Split_output_4-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 3   Split          /q/hidden/Gemm_output_0_mm          FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000000 0x00000060 0x00000060
+D RKNN: [17:35:10.691] 4   Conv           /Split_output_5-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 5   Split          /sigma/hidden/Gemm_output_0_mm      FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000000 0x00000060 0x00000060
+D RKNN: [17:35:10.691] 6   Conv           /Split_output_6-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000000c0 0x000000e0 0x00000020
+D RKNN: [17:35:10.691] 7   Split          /s/hidden/Gemm_output_0_mm          FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000000 0x00000060 0x00000060
+D RKNN: [17:35:10.691] 8   ConvRelu       /Split_mr_concat-rs                 FLOAT16   NC1HWC2      (1,8,1,1)    (1,4,1,1,8)  | 0x00000080 0x00000090 0x00000010
+D RKNN: [17:35:10.691] 9   ConvRelu       /Split_output_2-rs                  FLOAT16   NC1HWC2      (1,4,1,1)    (1,4,1,1,8)  | 0x000001c0 0x000001d0 0x00000010
+D RKNN: [17:35:10.691] 10  ConvRelu       /Split_output_3-rs                  FLOAT16   NC1HWC2      (1,4,1,1)    (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 11  Conv           /fc5/fc5.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,8,1,1)    (1,8,1,1,8)  | 0x00000080 0x000000a0 0x00000020
+D RKNN: [17:35:10.691] 12  Split          /q/input/Gemm_output_0_mm           FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000180 0x000001e0 0x00000060
+D RKNN: [17:35:10.691] 13  Add            /q/Slice_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000480*0x000004a0 0x00000020
+D RKNN: [17:35:10.691] 13  Add            /q/Slice_3_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000280 0x000002a0 0x00000020
+D RKNN: [17:35:10.691] 14  Sigmoid        /q/Add_2_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 15  Add            /q/Slice_1_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000080 0x000000a0 0x00000020
+D RKNN: [17:35:10.691] 15  Add            /q/Slice_4_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000240 0x00000260 0x00000020
+D RKNN: [17:35:10.691] 16  Sigmoid        /q/Add_4_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 17  Mul            /q/Sigmoid_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x000001c0 0x00000200 0x00000040
+D RKNN: [17:35:10.691] 17  Mul            /q/Slice_5_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000200 0x00000220 0x00000020
+D RKNN: [17:35:10.691] 18  Add            /q/Slice_2_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000440 0x00000460 0x00000020
+D RKNN: [17:35:10.691] 18  Add            /q/Mul_6_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 19  Tanh           /q/Add_3_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000001c0 0x000001e0 0x00000020
+D RKNN: [17:35:10.691] 20  Sub            /Split_output_4-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 20  Sub            /q/Tanh_output_0-rs                 FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000180 0x000001c0 0x00000040
+D RKNN: [17:35:10.691] 21  Mul            /q/Sigmoid_1_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000080 0x000000c0 0x00000040
+D RKNN: [17:35:10.691] 21  Mul            /q/Sub_output_0-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000001c0 0x000001e0 0x00000020
+D RKNN: [17:35:10.691] 22  Add            /q/Tanh_output_0-rs                 FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000180 0x000001c0 0x00000040
+D RKNN: [17:35:10.691] 22  Add            /q/Mul_7_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 23  Concat         /q/Add_5_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000080 0x000000a0 0x00000020
+D RKNN: [17:35:10.691] 23  Concat         /fc6/fc6.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,8,1,1)    (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 24  Conv           /Concat_output_0-rs                 FLOAT16   NC1HWC2      (1,24,1,1)   (1,12,1,1,8) | 0x00000140 0x00000170 0x00000030
+D RKNN: [17:35:10.691] 25  Split          /sigma/input/Gemm_output_0_mm       FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000180 0x000001e0 0x00000060
+D RKNN: [17:35:10.691] 26  Add            /sigma/Slice_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000200 0x00000220 0x00000020
+D RKNN: [17:35:10.691] 26  Add            /sigma/Slice_3_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000340 0x00000360 0x00000020
+D RKNN: [17:35:10.691] 27  Sigmoid        /sigma/Add_2_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 28  Add            /sigma/Slice_1_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 28  Add            /sigma/Slice_4_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000300 0x00000320 0x00000020
+D RKNN: [17:35:10.691] 29  Sigmoid        /sigma/Add_4_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 30  Mul            /sigma/Sigmoid_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000340 0x00000380 0x00000040
+D RKNN: [17:35:10.691] 30  Mul            /sigma/Slice_5_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000002c0 0x000002e0 0x00000020
+D RKNN: [17:35:10.691] 31  Add            /sigma/Slice_2_output_0-rs          FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 31  Add            /sigma/Mul_6_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000300 0x00000320 0x00000020
+D RKNN: [17:35:10.691] 32  Tanh           /sigma/Add_3_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000340 0x00000360 0x00000020
+D RKNN: [17:35:10.691] 33  Sub            /Split_output_5-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 33  Sub            /sigma/Tanh_output_0-rs             FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000040 0x00000080 0x00000040
+D RKNN: [17:35:10.691] 34  Mul            /sigma/Sigmoid_1_output_0-rs        FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000140 0x00000180 0x00000040
+D RKNN: [17:35:10.691] 34  Mul            /sigma/Sub_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 35  Add            /sigma/Tanh_output_0-rs             FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000040 0x00000080 0x00000040
+D RKNN: [17:35:10.691] 35  Add            /sigma/Mul_7_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 36  ConvRelu       /sigma/Add_5_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 37  Concat         /fc1/fc1.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 37  Concat         /fc7/fc7.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 38  Conv           /Concat_2_output_0-rs               FLOAT16   NC1HWC2      (1,32,1,1)   (1,16,1,1,8) | 0x00000100 0x00000140 0x00000040
+D RKNN: [17:35:10.691] 39  Split          /s/input/Gemm_output_0_mm           FLOAT16   NC1HWC2      (1,48,1,1)   (1,24,1,1,8) | 0x00000000 0x00000060 0x00000060
+D RKNN: [17:35:10.691] 40  Add            /s/Slice_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 40  Add            /s/Slice_3_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000400 0x00000420 0x00000020
+D RKNN: [17:35:10.691] 41  Sigmoid        /s/Add_2_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 42  Add            /s/Slice_1_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000180 0x000001a0 0x00000020
+D RKNN: [17:35:10.691] 42  Add            /s/Slice_4_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000003c0 0x000003e0 0x00000020
+D RKNN: [17:35:10.691] 43  Sigmoid        /s/Add_4_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 44  Mul            /s/Sigmoid_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000040 0x00000080 0x00000040
+D RKNN: [17:35:10.691] 44  Mul            /s/Slice_5_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000380 0x000003a0 0x00000020
+D RKNN: [17:35:10.691] 45  Add            /s/Slice_2_output_0-rs              FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000001c0 0x000001e0 0x00000020
+D RKNN: [17:35:10.691] 45  Add            /s/Mul_6_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 46  Tanh           /s/Add_3_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 47  Sub            /Split_output_6-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000000c0 0x000000e0 0x00000020
+D RKNN: [17:35:10.691] 47  Sub            /s/Tanh_output_0-rs                 FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000000 0x00000040 0x00000040
+D RKNN: [17:35:10.691] 48  Mul            /s/Sigmoid_1_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000100 0x00000140 0x00000040
+D RKNN: [17:35:10.691] 48  Mul            /s/Sub_output_0-rs                  FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 49  Add            /s/Tanh_output_0-rs                 FLOAT16   NC1HWC2      (1,16,1,1)   (1,16,1,1,8) | 0x00000000 0x00000040 0x00000040
+D RKNN: [17:35:10.691] 49  Add            /s/Mul_7_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x000000c0 0x000000e0 0x00000020
+D RKNN: [17:35:10.691] 50  Concat         /sigma/Add_5_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 50  Concat         /s/Add_5_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 51  ConvRelu       /Concat_3_output_0-rs               FLOAT16   NC1HWC2      (1,32,1,1)   (1,16,1,1,8) | 0x00000000 0x00000040 0x00000040
+D RKNN: [17:35:10.691] 52  Conv           /fc2/fc2.0/fc2.0.1/Relu_output_0-rs FLOAT16   NC1HWC2      (1,64,1,1)   (1,32,1,1,8) | 0x000000c0 0x00000140 0x00000080
+D RKNN: [17:35:10.691] 53  Concat         /s/Add_5_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 53  Concat         /fc2/fc2.1/Gemm_output_0_mm         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 54  ConvRelu       /Concat_4_output_0-rs               FLOAT16   NC1HWC2      (1,32,1,1)   (1,16,1,1,8) | 0x000000c0 0x00000100 0x00000040
+D RKNN: [17:35:10.691] 55  Concat         /sigma/Add_5_output_0-rs            FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000140 0x00000160 0x00000020
+D RKNN: [17:35:10.691] 55  Concat         /fc3/fc3.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 56  ConvRelu       /Concat_5_output_0-rs               FLOAT16   NC1HWC2      (1,32,1,1)   (1,16,1,1,8) | 0x000000c0 0x00000100 0x00000040
+D RKNN: [17:35:10.691] 57  Concat         /fc2/fc2.1/Gemm_output_0_mm         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000000 0x00000020 0x00000020
+D RKNN: [17:35:10.691] 57  Concat         /q/Add_5_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000080 0x000000a0 0x00000020
+D RKNN: [17:35:10.691] 57  Concat         /fc4/fc4.1/Relu_output_0-rs         FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000100 0x00000120 0x00000020
+D RKNN: [17:35:10.691] 57  Concat         /s/Add_5_output_0-rs                FLOAT16   NC1HWC2      (1,16,1,1)   (1,8,1,1,8)  | 0x00000040 0x00000060 0x00000020
+D RKNN: [17:35:10.691] 58  OutputOperator gain_and_memory                     FLOAT16   NC1HWC2      (1,64,1,1)   (1,32,1,1,8) | 0x00000140 0x000001c0 0x00000080
+D RKNN: [17:35:10.691] --------------------------------------------------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.691] -----------------------------------------------------------------------------------------------
+D RKNN: [17:35:10.691]                                Const Tensor Information Table                 
+D RKNN: [17:35:10.691] -------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.691] ID  User     Tensor                   DataType  OrigShape    |     [Start       End)       Size
+D RKNN: [17:35:10.691] -------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.691] 1   Split    onnx::Split_30           INT64     (6)          | 0x00005840 0x00005870 0x00000030
+D RKNN: [17:35:10.691] 2   Conv     q.hidden.weight          FLOAT16   (48,16,1,1)  | 0x000003c0 0x000009c0 0x00000600
+D RKNN: [17:35:10.691] 2   Conv     q.hidden.bias            FLOAT     (48)         | 0x000009c0 0x00000a80 0x000000c0
+D RKNN: [17:35:10.691] 3   Split    /q/Slice_3_2sp_split     INT64     (3)          | 0x000058c0 0x000058d8 0x00000018
+D RKNN: [17:35:10.691] 4   Conv     sigma.hidden.weight      FLOAT16   (48,16,1,1)  | 0x00001740 0x00001d40 0x00000600
+D RKNN: [17:35:10.691] 4   Conv     sigma.hidden.bias        FLOAT     (48)         | 0x00001d40 0x00001e00 0x000000c0
+D RKNN: [17:35:10.691] 5   Split    /sigma/Slice_3_2sp_split INT64     (3)          | 0x00005940 0x00005958 0x00000018
+D RKNN: [17:35:10.691] 6   Conv     s.hidden.weight          FLOAT16   (48,16,1,1)  | 0x00002ac0 0x000030c0 0x00000600
+D RKNN: [17:35:10.691] 6   Conv     s.hidden.bias            FLOAT     (48)         | 0x000030c0 0x00003180 0x000000c0
+D RKNN: [17:35:10.691] 7   Split    /s/Slice_3_2sp_split     INT64     (3)          | 0x000059c0 0x000059d8 0x00000018
+D RKNN: [17:35:10.691] 8   ConvRelu fc7.0.weight             FLOAT16   (16,8,1,1)   | 0x00003300 0x00003400 0x00000100
+D RKNN: [17:35:10.691] 8   ConvRelu fc7.0.bias               FLOAT     (16)         | 0x00003400 0x00003440 0x00000040
+D RKNN: [17:35:10.691] 9   ConvRelu fc6.0.weight             FLOAT16   (8,4,1,1)    | 0x00003240 0x000032c0 0x00000080
+D RKNN: [17:35:10.691] 9   ConvRelu fc6.0.bias               FLOAT     (8)          | 0x000032c0 0x00003300 0x00000040
+D RKNN: [17:35:10.691] 10  ConvRelu fc5.0.weight             FLOAT16   (8,4,1,1)    | 0x00003180 0x00003200 0x00000080
+D RKNN: [17:35:10.691] 10  ConvRelu fc5.0.bias               FLOAT     (8)          | 0x00003200 0x00003240 0x00000040
+D RKNN: [17:35:10.691] 11  Conv     q.input.weight           FLOAT16   (48,8,1,1)   | 0x00000000 0x00000300 0x00000300
+D RKNN: [17:35:10.691] 11  Conv     q.input.bias             FLOAT     (48)         | 0x00000300 0x000003c0 0x000000c0
+D RKNN: [17:35:10.691] 12  Split    /q/Slice_2sp_split       INT64     (3)          | 0x00005880 0x00005898 0x00000018
+D RKNN: [17:35:10.691] 24  Conv     sigma.input.weight       FLOAT16   (48,24,1,1)  | 0x00000a80 0x00001680 0x00000c00
+D RKNN: [17:35:10.691] 24  Conv     sigma.input.bias         FLOAT     (48)         | 0x00001680 0x00001740 0x000000c0
+D RKNN: [17:35:10.691] 25  Split    /sigma/Slice_2sp_split   INT64     (3)          | 0x00005900 0x00005918 0x00000018
+D RKNN: [17:35:10.691] 36  ConvRelu fc1.0.weight             FLOAT16   (16,16,1,1)  | 0x00003440 0x00003640 0x00000200
+D RKNN: [17:35:10.691] 36  ConvRelu fc1.0.bias               FLOAT     (16)         | 0x00003640 0x00003680 0x00000040
+D RKNN: [17:35:10.691] 38  Conv     s.input.weight           FLOAT16   (48,32,1,1)  | I rknn building done.
+0x00001e00 0x00002a00 0x00000c00
+D RKNN: [17:35:10.691] 38  Conv     s.input.bias             FLOAT     (48)         | 0x00002a00 0x00002ac0 0x000000c0
+D RKNN: [17:35:10.691] 39  Split    /s/Slice_2sp_split       INT64     (3)          | 0x00005980 0x00005998 0x00000018
+D RKNN: [17:35:10.691] 51  ConvRelu fc2.0.0.weight           FLOAT16   (64,32,1,1)  | 0x00003680 0x00004680 0x00001000
+D RKNN: [17:35:10.691] 51  ConvRelu fc2.0.0.bias             FLOAT     (64)         | 0x00004680 0x00004780 0x00000100
+D RKNN: [17:35:10.691] 52  Conv     fc2.1.weight             FLOAT16   (16,64,1,1)  | 0x00004780 0x00004f80 0x00000800
+D RKNN: [17:35:10.691] 52  Conv     fc2.1.bias               FLOAT     (16)         | 0x00004f80 0x00004fc0 0x00000040
+D RKNN: [17:35:10.691] 54  ConvRelu fc3.0.weight             FLOAT16   (16,32,1,1)  | 0x00004fc0 0x000053c0 0x00000400
+D RKNN: [17:35:10.691] 54  ConvRelu fc3.0.bias               FLOAT     (16)         | 0x000053c0 0x00005400 0x00000040
+D RKNN: [17:35:10.691] 56  ConvRelu fc4.0.weight             FLOAT16   (16,32,1,1)  | 0x00005400 0x00005800 0x00000400
+D RKNN: [17:35:10.691] 56  ConvRelu fc4.0.bias               FLOAT     (16)         | 0x00005800 0x00005840 0x00000040
+D RKNN: [17:35:10.691] -------------------------------------------------------------+---------------------------------
+D RKNN: [17:35:10.692] ----------------------------------------
+D RKNN: [17:35:10.692] Total Internal Memory Size: 1.15625KB
+D RKNN: [17:35:10.692] Total Weight Memory Size: 24.5KB
+D RKNN: [17:35:10.692] ----------------------------------------
+D RKNN: [17:35:10.692] <<<<<<<< end: rknn::RKNNMemStatisticsPass

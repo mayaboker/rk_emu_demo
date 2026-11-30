@@ -1,0 +1,190 @@
+{
+  "reference": {
+    "car1_1": {
+      "mean_iou": 0.8490178376285473,
+      "scored": 250,
+      "updates": 250,
+      "init_ms": 2.6154068764299154,
+      "decode_mean_ms": 0.7558937780559063,
+      "host_p95_ms": 5.335118935909122,
+      "host_fps": 226.76635755324625
+    },
+    "car1_2": {
+      "mean_iou": 0.7079580864330353,
+      "scored": 285,
+      "updates": 292,
+      "init_ms": 1.8874320667237043,
+      "decode_mean_ms": 0.7404168893914823,
+      "host_p95_ms": 4.937549843452871,
+      "host_fps": 234.60128569307543
+    },
+    "car1_3": {
+      "mean_iou": 0.5763447081780696,
+      "scored": 274,
+      "updates": 334,
+      "init_ms": 2.3557827807962894,
+      "decode_mean_ms": 0.6817130087512339,
+      "host_p95_ms": 4.8910199431702495,
+      "host_fps": 235.7657430464055
+    }
+  },
+  "profiles": {
+    "fp16": {
+      "metrics": {
+        "car1_1": {
+          "mean_iou": 0.8511767102697929,
+          "scored": 250,
+          "updates": 250,
+          "init_ms": 52.67669283784926,
+          "decode_mean_ms": 0.763339932076633,
+          "host_p95_ms": 39.31372325168914,
+          "host_fps": 34.30563805732949
+        },
+        "car1_2": {
+          "mean_iou": 0.7083535393256463,
+          "scored": 285,
+          "updates": 292,
+          "init_ms": 15.493775019422174,
+          "decode_mean_ms": 0.6980392914456762,
+          "host_p95_ms": 27.958644891623408,
+          "host_fps": 39.03924476705204
+        },
+        "car1_3": {
+          "mean_iou": 0.5783431878807858,
+          "scored": 274,
+          "updates": 334,
+          "init_ms": 12.703578919172287,
+          "decode_mean_ms": 0.7456406249670301,
+          "host_p95_ms": 27.226196508854624,
+          "host_fps": 39.416695280047705
+        }
+      },
+      "gate": {
+        "car1_1": {
+          "iou_drop": -0.0021588726412455905,
+          "passed": true
+        },
+        "car1_2": {
+          "iou_drop": -0.00039545289261100347,
+          "passed": true
+        },
+        "car1_3": {
+          "iou_drop": -0.0019984797027161605,
+          "passed": true
+        }
+      },
+      "rknn_sha256": {
+        "template": "100113479fdb71089f4aac4e29be99a6279ca4678c505159a526a4749824bb48",
+        "search": "e2dff344dfacf1e7299e33f8272a1a15ee00894ca40f6e84ce8226978c7e0466",
+        "head": "6ff912c1293e328deaa9ca2e79fec95659872e3c9c9fe89e7a40086306e0d413"
+      }
+    },
+    "mixed": {
+      "metrics": {
+        "car1_1": {
+          "mean_iou": 0.8505304241725545,
+          "scored": 250,
+          "updates": 250,
+          "init_ms": 53.761209128424525,
+          "decode_mean_ms": 0.8785947952419519,
+          "host_p95_ms": 37.26079673506319,
+          "host_fps": 32.83846721577213
+        },
+        "car1_2": {
+          "mean_iou": 0.7095966990292089,
+          "scored": 285,
+          "updates": 292,
+          "init_ms": 15.455413842573762,
+          "decode_mean_ms": 0.7424915619258297,
+          "host_p95_ms": 26.4340128749609,
+          "host_fps": 41.083584880455376
+        },
+        "car1_3": {
+          "mean_iou": 0.5779951052870144,
+          "scored": 274,
+          "updates": 334,
+          "init_ms": 12.587122153490782,
+          "decode_mean_ms": 0.7913301658431837,
+          "host_p95_ms": 30.28758034342899,
+          "host_fps": 38.48566026420777
+        }
+      },
+      "gate": {
+        "car1_1": {
+          "iou_drop": -0.0015125865440072106,
+          "passed": true
+        },
+        "car1_2": {
+          "iou_drop": -0.0016386125961735942,
+          "passed": true
+        },
+        "car1_3": {
+          "iou_drop": -0.0016503971089447678,
+          "passed": true
+        }
+      },
+      "rknn_sha256": {
+        "template": "d85a2de11e7c1feb6d600204e01a7c56b0fe66239a508e7c732f0a44158861a7",
+        "search": "24da18ae23e2f8deb0902c0781326cdea77b694a5dde4b64c20fe29ac5c5c290",
+        "head": "fa7acb057bdc5bc16d973093e8954580482d0b612690ff603d40e499085d9201"
+      }
+    },
+    "int8": {
+      "metrics": {
+        "car1_1": {
+          "mean_iou": 0.8455769650920636,
+          "scored": 250,
+          "updates": 250,
+          "init_ms": 68.50107805803418,
+          "decode_mean_ms": 0.7302330732345581,
+          "host_p95_ms": 26.262005500029773,
+          "host_fps": 40.712127347310734
+        },
+        "car1_2": {
+          "mean_iou": 0.7778579828464867,
+          "scored": 285,
+          "updates": 292,
+          "init_ms": 14.109411044046283,
+          "decode_mean_ms": 0.7290718861702472,
+          "host_p95_ms": 26.392452872823924,
+          "host_fps": 40.77445155226244
+        },
+        "car1_3": {
+          "mean_iou": 0.5785419846141309,
+          "scored": 274,
+          "updates": 334,
+          "init_ms": 11.65320910513401,
+          "decode_mean_ms": 0.7964351868346154,
+          "host_p95_ms": 27.502818731591102,
+          "host_fps": 40.44095254349389
+        }
+      },
+      "gate": {
+        "car1_1": {
+          "iou_drop": 0.00344087253648373,
+          "passed": true
+        },
+        "car1_2": {
+          "iou_drop": -0.0698998964134514,
+          "passed": true
+        },
+        "car1_3": {
+          "iou_drop": -0.0021972764360612684,
+          "passed": true
+        }
+      },
+      "rknn_sha256": {
+        "template": "9cd050b1fa5491238f8a64e29dc6eeaa95eddb360db9de74d3d25eb38c80513f",
+        "search": "02f8dede7abc6bc0ca9b3786c4b2ac1487fb60568e969ef3f10da15d148f5b1e",
+        "head": "1a7e0a9c57ab1ef83612ad62a78d1cc4e0c293e462d0e8c6b023c582eaf599f9"
+      }
+    }
+  },
+  "video_sha256": "44ebb0ae423bec5191b2ed40930e35714a10af20d27aa4b6a487c0208e37cea8",
+  "annotations_sha256": {
+    "car1_1": "45b456deb05dc9e17b4e3102de83da0e2eba7e8a8c1b13da1c470104324b736f",
+    "car1_2": "d0720f3d358a5a23c84681f3a61d18ed31d8554a31f357d6827ba58de92dcbcf",
+    "car1_3": "b11861d1b47d51b6fba62d0e1f6446b9500315a82e96e6a2147b2f7c0bcdf684"
+  },
+  "hardware_speed_gate": "pending RK3588"
+}

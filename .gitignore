@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+artifacts/
+check*.onnx
+
+.ruff_cache/
+output/

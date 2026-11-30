@@ -1,0 +1,36 @@
+{
+  "previous": {
+    "run": "20261129T155918Z-1348601",
+    "visible_updates": 626,
+    "mean_iou": 0.35347862667131363,
+    "iou_at_least_half": 262,
+    "last_iou": 0.0,
+    "reacquisitions": []
+  },
+  "anchored_20": {
+    "run": "20261129T161014Z-1356825",
+    "visible_updates": 626,
+    "mean_iou": 0.804764486168888,
+    "iou_at_least_half": 615,
+    "last_iou": 0.7851917149348979,
+    "reacquisitions": [
+      {
+        "frame": 275,
+        "iou": 0.6388832492454208
+      }
+    ]
+  },
+  "anchored_60": {
+    "run": "20261129T160937Z-1356261",
+    "visible_updates": 626,
+    "mean_iou": 0.804764486168888,
+    "iou_at_least_half": 615,
+    "last_iou": 0.7851917149348979,
+    "reacquisitions": [
+      {
+        "frame": 275,
+        "iou": 0.6388832492454208
+      }
+    ]
+  }
+}
