@@ -17,6 +17,18 @@ This uses the bundled movie and its three annotation files. Replay also reads th
 
 The green box is the prediction. The orange box is the labeled car. **IoU** measures their overlap on the current frame, and **Tracking FPS** averages the last 30 updates on the PC. The window plays at up to 30 FPS. Press **Q** or **Esc** to close it.
 
+## Watch NanoTrack with KalmanNet feedback
+
+Run the VS Code task **NanoTrack V3 + KalmanNet: Play car1 in RK3588 emulator**, or use:
+
+```bash
+run="artifacts/kalmannet/runs/emu-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet \
+  --runtime simulator --show --video data/car1.mp4 --output "$run"
+```
+
+The emulator builds the three INT8 NanoTrack graphs and the FP16 KalmanNet gain graph in memory. It checks the gain graph against the saved fixtures before playback. The first frame uses the bundled seed box. Magenta is the current NanoTrack proposal; green is the KalmanNet estimate or recovery forecast. The feedback controller steers the next search crop. It compares each proposal with trusted image patches, so a high network score alone cannot update KalmanNet during an appearance mismatch. Press **R** to request a search, or **Q** or **Esc** to close playback. A completed run saves `blind.csv` and `report.json` under the printed run path. The CSV includes `appearance_score`, a normalized patch correlation from -1 to 1. This is host simulation, so the window shows simulator labels and the report has no NPU core assignments.
+
 ## Reading NanoTrack's target score
 
 **Target score** is the foreground softmax score of the selected box location. NanoTrack selects that location using size/aspect penalties and a spatial window. The displayed score is the original classifier output at that location. It is not calibrated as a probability that this is still the same car.

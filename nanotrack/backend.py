@@ -111,3 +111,36 @@ class Simulator:
         for model in self.graphs.values():
             model.release()
         self.graphs.clear()
+
+
+class GainSimulator:
+    """RK3588-targeted KalmanNet gain graph in the host software simulator."""
+
+    def __init__(self, source):
+        from rknn.api import RKNN
+
+        self.model = RKNN(verbose=False)
+        try:
+            checked(self.model.config(target_platform="rk3588", optimization_level=3), "configure gain")
+            checked(self.model.load_onnx(model=str(source)), "load gain")
+            checked(self.model.build(do_quantization=False), "build gain")
+            checked(self.model.init_runtime(), "start gain simulator")
+        except BaseException:
+            self.close()
+            raise
+
+    def run(self, graph, *inputs):
+        if graph != "gain":
+            raise KeyError(graph)
+        outputs = self.model.inference(
+            inputs=[np.ascontiguousarray(x) for x in inputs],
+            data_format=["nchw"] * len(inputs),
+        )
+        if outputs is None or [x.shape for x in outputs] != [(1, 64, 1, 1)]:
+            raise RuntimeError(f"Unexpected simulator gain outputs: {None if outputs is None else [x.shape for x in outputs]}")
+        if not np.isfinite(outputs[0]).all():
+            raise RuntimeError("Nonfinite simulator gain output")
+        return outputs
+
+    def close(self):
+        self.model.release()

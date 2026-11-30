@@ -23,6 +23,29 @@ def patch(gray, box):
     return gray[y : y + h, x : x + w].copy()
 
 
+APPEARANCE_MIN = 0.25
+RECOVERY_APPEARANCE_MIN = 0.10
+
+
+def appearance_score(gray, box, templates):
+    """Best normalized patch match against views saved from accepted updates."""
+    candidate = patch(gray, bounded(box, np.array(gray.shape[::-1])))
+    if candidate.size == 0:
+        return -1.0
+    usable = [
+        template for template, _ in templates if template.size and template.std() >= 1
+    ]
+    if not usable:
+        return 1.0  # A textureless target has no useful correlation reference.
+    if candidate.std() < 1:
+        return -1.0
+    scores = []
+    for template in usable:
+        resized = cv2.resize(candidate, (template.shape[1], template.shape[0]))
+        scores.append(float(cv2.matchTemplate(resized, template, cv2.TM_CCOEFF_NORMED)[0, 0]))
+    return max(scores)
+
+
 def motion_map(previous, current):
     """Suppress static distractors when camera translation can be estimated reliably."""
     a, b = (
@@ -44,10 +67,12 @@ def motion_map(previous, current):
 
 
 def locate(gray, anchor, templates, misses, edge=False, motion=None):
-    """Look around the motion prediction; periodically widen to the frame after long gaps."""
+    """Look around the motion prediction while excluding implausible jumps."""
     bounds = np.array(gray.shape[::-1])
     center = anchor[:2] + anchor[2:] / 2
     radius = np.maximum(anchor[2:] * min(2 + misses * 0.7, 12), 48)
+    plausible_radius = np.maximum(anchor[2:] * 3, max(4 * misses, 48))
+    radius = np.minimum(radius, plausible_radius)
     lo, hi = (
         np.maximum(0, (center - radius).astype(int)),
         np.minimum(bounds, (center + radius).astype(int)),
@@ -58,8 +83,6 @@ def locate(gray, anchor, templates, misses, edge=False, motion=None):
             np.maximum(0, (center - radius).astype(int)),
             np.minimum(bounds, (center + radius).astype(int)),
         )
-    if not edge and misses >= 28 and misses % 8 in (0, 1):
-        lo, hi = np.zeros(2, int), bounds
     roi = gray[lo[1] : hi[1], lo[0] : hi[0]]
     coarse = misses >= 16
     if coarse:
@@ -173,11 +196,7 @@ class Feedback:
     def step(self, frame, number):
         bounds = np.array(frame.shape[1::-1])
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        motion = (
-            motion_map(self.history[0], gray)
-            if self.misses >= 3 and len(self.history) == 3
-            else None
-        )
+        motion_source = self.history[0] if len(self.history) == 3 else None
         self.history.append(gray)
         forecast = self.box.copy()
         edge = self.edge_velocity is not None
@@ -190,6 +209,16 @@ class Feedback:
         # A clipped object can score highly even when most of the target has left the frame.
         near_edge = np.any(raw[:2] < 2) or np.any(raw[:2] + raw[2:] > bounds - 2)
         raw = bounded(raw, bounds)
+        visual_score = appearance_score(gray, raw, self.templates)
+        visual_mismatch = visual_score < APPEARANCE_MIN
+        if visual_mismatch and not self.misses:
+            self.misses = 1
+            self.pending = None
+        motion = (
+            motion_map(motion_source, gray)
+            if motion_source is not None and (self.misses >= 3 or visual_mismatch)
+            else None
+        )
         evidence = None
         measured_center = raw[:2] + raw[2:] / 2
         if not self.misses:
@@ -222,11 +251,30 @@ class Feedback:
             candidate, confidence = self.tracker.track(frame)
             self.tracker.template = original_template
             if overlap(evidence[1], candidate) > 0.45 and confidence > 0.35:
-                raw, score = bounded(candidate, bounds), confidence
-                agrees = True
-        trusted = (score >= 0.95 or (agrees and score > 0.35)) and not stalled
+                candidate = bounded(candidate, bounds)
+                candidate_visual = appearance_score(gray, candidate, self.templates)
+                if candidate_visual >= RECOVERY_APPEARANCE_MIN:
+                    raw, score = candidate, confidence
+                    visual_score = candidate_visual
+                    agrees = True
+        trusted = (
+            (score >= 0.95 or (agrees and score > 0.35))
+            and not stalled
+            and visual_score >= APPEARANCE_MIN
+        )
         if self.misses:
-            trusted = agrees and score > 0.35
+            displacement = np.linalg.norm(
+                raw[:2] + raw[2:] / 2 - forecast[:2] - forecast[2:] / 2
+            )
+            plausible = displacement <= max(
+                3 * np.max(forecast[2:]), 4 * self.misses, 48
+            )
+            trusted = (
+                agrees
+                and score > 0.35
+                and visual_score >= RECOVERY_APPEARANCE_MIN
+                and plausible
+            )
             current = raw if trusted else None
             trusted = (
                 current is not None
@@ -267,4 +315,4 @@ class Feedback:
                 else ("Coasting" if self.misses <= horizon else "Searching")
             )
         aim(self.tracker, self.box)
-        return raw, score, self.box, state
+        return raw, score, self.box, state, visual_score

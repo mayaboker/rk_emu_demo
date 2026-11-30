@@ -1,4 +1,4 @@
-"""NanoTrack INT8 on RK3588 core 0 with KalmanNet-guided search on core 1."""
+"""Replay NanoTrack INT8 with KalmanNet feedback on RK3588 or its simulator."""
 
 import argparse
 import csv
@@ -13,7 +13,7 @@ import numpy as np
 
 from .board import ROOT, VIDEO, Board
 from .data import ConfidenceMonitor, digest, overlap, write_json
-from .recovery import Feedback, bounded
+from .recovery import APPEARANCE_MIN, Feedback, appearance_score, bounded, patch
 from .tracker import Params, Tracker
 from .viewer import PlaybackStopped, Viewer
 
@@ -62,9 +62,10 @@ class BoxEstimator:
 
 
 class DemoViewer(Viewer):
-    def __init__(self, profile, model):
+    def __init__(self, profile, model, runtime):
         super().__init__(profile, model)
         self.frame_starts = deque(maxlen=31)
+        self.runtime = runtime
 
     def draw(self, frame, number, raw, filtered, score, status, start, step_ms):
         self.frame_starts.append(start)
@@ -97,9 +98,9 @@ class DemoViewer(Viewer):
                 (245, 245, 245),
             ),
             (text, (18, 36), (245, 245, 245)),
-            ("NanoTrack / core 0", (18, 66), (225, 70, 235)),
-            ("KalmanNet / core 1", (254, 66), (80, 240, 100)),
-            ("R: search", (500, 66), (240, 240, 240)),
+            ("NanoTrack / " + ("core 0" if self.runtime == "board" else "simulator"), (18, 66), (225, 70, 235)),
+            ("KalmanNet / " + ("core 1" if self.runtime == "board" else "simulator"), (300, 66), (80, 240, 100)),
+            ("R: search", (590, 66), (240, 240, 240)),
         ]:
             cv2.putText(
                 frame, label, xy, cv2.FONT_HERSHEY_SIMPLEX, 0.65, color, 1, cv2.LINE_AA
@@ -134,6 +135,7 @@ def replay(
                     "frame",
                     "score",
                     "score_status",
+                    "appearance_score",
                     "raw_x",
                     "raw_y",
                     "raw_w",
@@ -166,55 +168,60 @@ def replay(
                     )
                     # Preserve the seed template while building the adaptive appearance history.
                     locked_tracker = None
-                    weak_streak = 0
                     if feedback:
                         locked_tracker = Tracker(tracker_graph, params)
                         locked_tracker.initialize(frame, seed)
                         snapshots = deque(
                             [(number, frame.copy(), seed.copy())], maxlen=4
                         )
+                        seed_views = deque(
+                            [(patch(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), seed), None)],
+                            maxlen=4,
+                        )
                         locked_filter = BoxEstimator(gain_graph, seed)
                     tracking_state = "Initialized"
                     raw = filtered = seed
-                    score = step_ms = None
+                    score = step_ms = visual_score = None
                 else:
                     t = perf_counter()
                     if controller:
                         if locked_tracker is not None:
                             locked_raw, locked_score = locked_tracker.track(frame)
-                            locked_box = locked_filter.update(locked_raw)
-                            weak_streak = weak_streak + 1 if locked_score < 0.95 else 0
-                            if weak_streak == 0 and number % 8 == 0:
+                            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                            locked_visual = appearance_score(gray, locked_raw, seed_views)
+                            seed_trusted = locked_score >= 0.95 and locked_visual >= APPEARANCE_MIN
+                            if seed_trusted:
+                                locked_box = locked_filter.update(locked_raw)
+                            if seed_trusted and number % 8 == 0:
+                                sample = bounded(locked_box, frame.shape[1::-1])
                                 snapshots.append(
                                     (
                                         number,
                                         frame.copy(),
-                                        bounded(locked_box, frame.shape[1::-1]),
+                                        sample,
                                     )
                                 )
-                            if weak_streak >= 3:
-                                controller.resume_from_seed_track(snapshots, number)
+                                seed_views.append((patch(gray, sample), None))
+                            if not seed_trusted:
+                                if overlap(controller.box, snapshots[-1][2]) <= 0.35:
+                                    controller.resume_from_seed_track(snapshots, number)
                                 locked_tracker = None
-                        raw, score, filtered, tracking_state = controller.step(
+                        raw, score, filtered, tracking_state, visual_score = controller.step(
                             frame, number
                         )
                         if locked_tracker is not None:
-                            if locked_score < 0.95 and (
-                                overlap(locked_box, filtered) > 0.35
-                                or tracking_state == "Reacquired"
-                            ):
-                                locked_tracker = None
-                            else:
-                                raw, score, filtered, tracking_state = (
-                                    locked_raw,
-                                    locked_score,
-                                    locked_box,
-                                    "Seed template",
-                                )
+                            raw, score, filtered, tracking_state, visual_score = (
+                                locked_raw,
+                                locked_score,
+                                locked_box,
+                                "Seed template",
+                                locked_visual,
+                            )
                     else:
                         raw, score = tracker.track(frame)
                         filtered = estimator.update(raw)
                         tracking_state = "Observer"
+                        visual_score = None
                     step_ms = (perf_counter() - t) * 1000
                 status = monitor.update(score)
                 # Evaluation-only reference is accessed after all inference and state updates.
@@ -228,6 +235,7 @@ def replay(
                         number,
                         score,
                         status,
+                        visual_score,
                         *raw,
                         *filtered,
                         iou,
@@ -273,6 +281,7 @@ def check_scores(blind, altered, frames):
     keys = [
         "score",
         "score_status",
+        "appearance_score",
         "tracking_state",
         *[f"{kind}_{v}" for kind in ("raw", "filtered") for v in "xywh"],
     ]
@@ -288,8 +297,6 @@ def check_scores(blind, altered, frames):
 
 
 def main():
-    from rknnlite.api import RKNNLite
-
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--audit", action="store_true")
@@ -309,6 +316,7 @@ def main():
     )
     parser.add_argument("--video", type=Path, default=VIDEO)
     parser.add_argument("--coast-frames", type=int, default=60)
+    parser.add_argument("--runtime", choices=("board", "simulator"), default="board")
     args = parser.parse_args()
     if args.coast_frames < 1:
         parser.error("--coast-frames must be positive")
@@ -320,6 +328,7 @@ def main():
     if not np.isfinite(seed).all() or np.any(seed[:2] < 0) or np.any(seed[2:] <= 0):
         parser.error("Seed must be a positive-size ROI inside the first frame")
     args.output.mkdir(parents=True, exist_ok=False)
+    print(f"Run output: {args.output}", flush=True)
     cv2.setNumThreads(1)
     original = json.loads((ART / "acceptance.json").read_text())["profiles"]["int8"][
         "rknn_sha256"
@@ -327,18 +336,28 @@ def main():
     params = Params(**json.loads((ART / "frozen.json").read_text())["params"])
     manifest = json.loads((MODEL / "model.json").read_text())
     with ExitStack() as stack:
-        nano = Board(stack, original, core_mask=RKNNLite.NPU_CORE_0)
-        gain = Board(
-            stack,
-            {"gain": manifest["sha256"]},
-            directory=MODEL,
-            shapes={"gain": [(1, 64, 1, 1)]},
-            core_mask=RKNNLite.NPU_CORE_1,
-        )
+        if args.runtime == "board":
+            from rknnlite.api import RKNNLite
+
+            nano = Board(stack, original, core_mask=RKNNLite.NPU_CORE_0)
+            gain = Board(
+                stack,
+                {"gain": manifest["sha256"]},
+                directory=MODEL,
+                shapes={"gain": [(1, 64, 1, 1)]},
+                core_mask=RKNNLite.NPU_CORE_1,
+            )
+        else:
+            from .backend import GainSimulator, Simulator
+
+            nano = Simulator("int8", ART, export=False)
+            stack.callback(nano.close)
+            gain = GainSimulator(MODEL / "gain.onnx")
+            stack.callback(gain.close)
         error = verify_gain(gain, manifest)
         viewer = None
         if args.show:
-            viewer = DemoViewer("RK3588", "NanoTrack + KalmanNet")
+            viewer = DemoViewer("RK3588 " + args.runtime, "NanoTrack + KalmanNet", args.runtime)
             cv2.namedWindow(viewer.title, cv2.WINDOW_NORMAL)
             stack.callback(cv2.destroyAllWindows)
         blind = args.output / "blind.csv"
@@ -361,11 +380,14 @@ def main():
             "feedback": not args.observer,
             "coast_frames": args.coast_frames,
             "seed": seed.tolist(),
-            "nanotrack_core": 0,
-            "kalmannet_core": 1,
+            "runtime": args.runtime,
+            "nanotrack_core": 0 if args.runtime == "board" else None,
+            "kalmannet_core": 1 if args.runtime == "board" else None,
             "fixture_max_abs_error": error,
             "kalmannet_sha256": manifest["sha256"],
         }
+        if args.runtime == "simulator":
+            report["kalmannet_onnx_sha256"] = digest(MODEL / "gain.onnx")
         if args.audit:
             altered = args.output / "wrong-labels.csv"
             rng = np.random.default_rng(19)

@@ -96,6 +96,15 @@
       "problemMatcher": []
     },
     {
+      "label": "NanoTrack V3 + KalmanNet: Play car1 in RK3588 emulator",
+      "type": "shell",
+      "command": "run=artifacts/kalmannet/runs/emu-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --video data/car1.mp4 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "NanoTrack V3 + KalmanNet: Play car1 on NPU cores 0 and 1",
       "type": "process",
       "command": "bash",

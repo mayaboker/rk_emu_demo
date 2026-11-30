@@ -1,5 +1,7 @@
 # Reproduce the car1 NanoTrack V3 + KalmanNet run on the ROCK 5B
 
+This document records the November 29 reference run. The current recovery controller includes an appearance gate added afterward, so a new run will not reproduce every saved box or score in this historical trace.
+
 The reference is run `20261129T161838Z-1363252`. It played all 877 frames of `car1.mp4` at **22.87 FPS** with the video and live CPU/NPU graph open. Its green box achieved **0.737675 mean IoU** over 809 visible updates. Use the saved models and a single first-frame box to reproduce the trajectory. GUI throughput can vary between runs. [Reference report](../artifacts/kalmannet/runs/20261129T161838Z-1363252/report.json) · [Per-frame results](../artifacts/kalmannet/runs/20261129T161838Z-1363252/blind.csv)
 
 ## Abstract

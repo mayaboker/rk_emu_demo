@@ -2,7 +2,7 @@
 
 Run a pretrained single-object tracker on an x86-64 Linux PC using Rockchip RKNN-Toolkit2. All three networks target RK3588. The experiment uses labeled UAV123 car recordings to calibrate and select parameters, then replays the held-out car1 movie through ONNX Runtime and the RKNN software simulator.
 
-For a copy-and-run example, see [Run NanoTrack V3 in the RK3588 simulator](docs/run-emulator.md).
+For copy-and-run NanoTrack examples, including KalmanNet feedback in the RK3588 simulator, see [Run NanoTrack V3 in the RK3588 simulator](docs/run-emulator.md).
 For a dual-core hardware test and a frame-by-frame score audit, see [NanoTrack with KalmanNet on core 1](docs/nanotrack-kalmannet.md).
 For the conversion workflow, see [Convert pretrained NanoTrack V3 from ONNX to INT8 RKNN](docs/onnx-to-int8.md).
 For the pretrained transformer experiment on the same car1 video, see [Run SGLATrack-DeiT in the RK3588 simulator](docs/sglatrack-emulator.md).
