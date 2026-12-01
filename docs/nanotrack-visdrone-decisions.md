@@ -14,6 +14,30 @@ In the **loss-only** mode, NanoTrack proposes measurements while the car is trac
 
 Orange and red are from the recorded replay. Cyan is reconstructed from the forecast and the NanoTrack crop formula. Yellow boxes were reproduced by running VisDrone on the logged crops. In the annotated snapshots, red can cover part of yellow when the detection becomes the final estimate.
 
+## How the orange crop gets its position and size
+
+The orange box is an axis-aligned rectangle in the current video frame. Its position comes from an **anchor box**. Its width and height determine how much of the image VisDrone can search.
+
+1. **Choose the anchor.** During loss, use the red forecast if there is no pending detection. The forecast moves the previous estimate with the estimated camera transform and adds the last estimated car movement. If a detection is pending, carry that candidate forward with the same camera and car motion and use its box as the anchor.
+2. **Compute a search radius on each axis.** The center is the anchor's top-left plus half its width and height. For X use the anchor width, and for Y use its height. The base radius grows with missed frames, with the limits in the formula below. During edge recovery at 16 misses or more, the base radius is capped at **192 pixels per axis**.
+3. **Expand while looking for a first sighting.** With no pending detection, add **2 pixels to each side per miss beyond 16**, capped at **128 pixels per side**. With a pending detection, use the base bounds for the confirmation frame.
+4. **Clip to the video.** If part of the crop would extend beyond the image, use only its visible portion. This can move the visible rectangle's midpoint away from the anchor center. The pixel area is the clipped width multiplied by the clipped height.
+
+```text
+center = anchor_top_left + anchor_size / 2
+radius = max(anchor_size * min(2 + 0.7 * misses, 12), 48)
+radius = min(radius, max(3 * anchor_size, 4 * misses, 48))
+```
+
+The formula applies separately to X and Y. VisDrone resizes and pads the clipped crop to its fixed **640 × 384** input. Its detections then get mapped back to the original video coordinates. [Recovery bounds](../nanotrack/recovery.py#L112) · [VisDrone input preparation](../nanotrack/visdrone.py#L17)
+
+| Frame | Anchor | Orange crop in video pixels |
+|---|---|---|
+| **794 · Finding a candidate** | Red forecast centered at about **(794, 710)**. At **62 misses**, the detector adds **92 pixels per side** beyond the base bounds. | Top-left **(509, 425)**, size **568 × 295**. The bottom is clipped by the video edge. |
+| **795 · Confirming the candidate** | The yellow detection from frame 794, carried forward by camera and car motion. The crop uses the base bounds. | Top-left **(589, 517)**, size **384 × 203**. |
+
+The crop shifts between these frames because it switches from the forecast to the pending detection. The crop also shrinks because the confirmation pass uses the base bounds around a more specific location. [Frame 794](#frame-794--confirming) · [Frame 795](#frame-795--reacquired)
+
 ## Decision flow
 
 ```mermaid

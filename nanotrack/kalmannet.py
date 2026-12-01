@@ -21,6 +21,8 @@ from .recovery import (
 )
 from .tracker import Params, Tracker
 from .profiling import Profile, measure
+from .prediction_stream import PredictionStream
+from .live import DelayedDetector, LivePlayback
 from .viewer import PlaybackStopped, Viewer
 from .visdrone import associate, detect, detect_board, simulator as detector_simulator
 
@@ -244,6 +246,8 @@ def replay(
     tracker_factory=Tracker,
     profile=None,
     recovery_mode="full",
+    prediction_output=None,
+    live=None,
 ):
     tracker = tracker_factory(tracker_graph, params, diagnostics=gain_log is not None)
     estimator = BoxEstimator(gain_graph, seed, diagnostics=gain_log is not None)
@@ -254,11 +258,16 @@ def replay(
     try:
         if not cap.isOpened():
             raise OSError(f"Cannot open {video}")
+        if live is not None:
+            detector.source_fps = cap.get(cv2.CAP_PROP_FPS) or 30
         with output.open("x") as fp, (
             gain_log.open("x") if gain_log is not None else nullcontext()
         ) as gain_fp, (profile.activate() if profile else nullcontext()), (
             ThreadPoolExecutor(max_workers=1) if recovery_mode == "medium" else nullcontext()
-        ) as scan_worker:
+        ) as scan_worker, (
+            PredictionStream(prediction_output, cap.get(cv2.CAP_PROP_FPS) or 30)
+            if prediction_output is not None else nullcontext()
+        ) as prediction_stream:
             writer = csv.writer(fp)
             writer.writerow(
                 [
@@ -282,11 +291,19 @@ def replay(
             length = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
             if length < 2:
                 raise ValueError(f"Invalid frame count for {video}")
-            for number in range(1, length + 1):
-                start = perf_counter()
-                ok, frame = measure("decode_io", cap.read)
-                if not ok:
-                    raise OSError(f"Missing frame {number}")
+            def sequential_frames():
+                for number in range(1, length + 1):
+                    start = perf_counter()
+                    ok, frame = measure("decode_io", cap.read)
+                    if not ok:
+                        raise OSError(f"Missing frame {number}")
+                    yield number, frame, start
+
+            previous_number = 0
+            stream = ((n, f, perf_counter()) for n, f in live.frames()) if live is not None else sequential_frames()
+            for number, frame, start in stream:
+                frame_gap = number - previous_number
+                previous_number = number
                 match = None
                 prediction_points = None
                 transform = None
@@ -387,7 +404,7 @@ def replay(
                                 locked_tracker = None
                         raw, score, filtered, tracking_state, visual_score = measure(
                             "controller", controller.step, frame, number, gray, transform, detections,
-                            detector if detector_on_loss and locked_tracker is None else None
+                            detector if detector_on_loss and locked_tracker is None else None, frame_gap
                         )
                         match = controller.last_match
                         prediction_points = controller.prediction_points
@@ -407,6 +424,18 @@ def replay(
                         tracking_state = "Observer"
                         visual_score = None
                     step_ms = (perf_counter() - t) * 1000
+                if prediction_stream is not None:
+                    velocity = np.zeros(2)
+                    if controller is not None:
+                        if locked_tracker is not None:
+                            velocity = seed_velocity
+                        elif detector_on_loss or controller.misses <= coast_frames:
+                            velocity = controller.velocity
+                    if live is not None:
+                        live.velocity = velocity.copy()
+                    prediction_stream.update(
+                        number, tracking_state, filtered, velocity, np.array(frame.shape[1::-1])
+                    )
                 status = monitor.update(score)
                 if number > 1 and score is None and detector_on_loss:
                     status = "VisDrone recovery"
@@ -589,7 +618,11 @@ def main():
     parser.add_argument("--profile", action="store_true", help="Record exclusive per-frame stage timings")
     parser.add_argument("--recovery-mode", choices=("full", "medium"), default="full")
     parser.add_argument("--detector-on-loss", action="store_true", help="Use VisDrone only to recover lost cars")
+    parser.add_argument("--prediction-stream", action="store_true", help="Output estimates at 30 Hz")
+    parser.add_argument("--live-30", action="store_true", help="Play video independently at 30 FPS with delayed VisDrone recovery")
     args = parser.parse_args()
+    if args.live_30 and not (args.show and args.detector_on_loss):
+        parser.error("--live-30 requires --show and --detector-on-loss")
     if args.detector_on_loss and not (args.detector_rknn or args.detector_onnx):
         parser.error("--detector-on-loss requires a detector model")
     if args.detector_rknn and (args.observer or args.runtime != "board"):
@@ -652,7 +685,8 @@ def main():
             stack.callback(gain.close)
         error = verify_gain(gain, manifest)
         viewer = None
-        if args.show:
+        live = LivePlayback(f"{tracker_factory.name} + KalmanNet | 30 FPS live") if args.live_30 else None
+        if args.show and live is None:
             viewer = DemoViewer("RK3588 " + args.runtime, f"{tracker_factory.name} + KalmanNet", args.runtime, args.pause_on_loss)
             cv2.namedWindow(viewer.title, cv2.WINDOW_NORMAL)
             stack.callback(cv2.destroyAllWindows)
@@ -666,14 +700,19 @@ def main():
             detector = partial(detect_board, graph, path.stem)
         blind = args.output / "blind.csv"
         profile = Profile() if args.profile else None
+        prediction_stream_enabled = args.prediction_stream or args.detector_on_loss
         started = perf_counter()
-        frames = replay(
+        if live is not None:
+            detector = DelayedDetector(detector, stack.enter_context(ThreadPoolExecutor(max_workers=1)))
+            stack.callback(detector.close)
+        run = partial(replay,
             tracker_graph,
             gain,
             params,
             seed,
             blind,
-            viewer,
+            live if live is not None else viewer,
+            live=live,
             feedback=not args.observer,
             video=args.video,
             coast_frames=args.coast_frames,
@@ -682,11 +721,24 @@ def main():
             detector_on_loss=args.detector_on_loss,
             tracker_factory=tracker_factory,
             profile=profile,
+            prediction_output=args.output / "predictions-30hz.jsonl" if prediction_stream_enabled else None,
             recovery_mode=args.recovery_mode,
             gain_log=args.output / "gain.jsonl" if args.gain_log else None,
         )
+        if live is None:
+            frames = run()
+        else:
+            with ThreadPoolExecutor(max_workers=1) as worker:
+                job = worker.submit(run)
+                live.render(args.video, seed, job)
+                frames = job.result()
         report = {
             "frames": frames,
+            "displayed_frames": live.displayed if live is not None else None,
+            "display_fps": live.fps if live is not None else None,
+            "display_ticks": live.display_ticks if live is not None else None,
+            "detector_requests_started": detector.started if live is not None else None,
+            "detector_waiting_frames_replaced": detector.replaced if live is not None else None,
             "detector_on_loss": args.detector_on_loss,
             "recovery_mode": args.recovery_mode,
             "tracker": tracker_factory.name,
@@ -708,6 +760,8 @@ def main():
             "fixture_max_abs_error": error,
             "kalmannet_sha256": manifest["sha256"],
         }
+        if prediction_stream_enabled:
+            report["prediction_stream"] = "predictions-30hz.jsonl"
         if profile is not None:
             with (args.output / "profile.jsonl").open("x") as fp:
                 for row in profile.rows:
