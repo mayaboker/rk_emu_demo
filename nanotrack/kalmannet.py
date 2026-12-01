@@ -144,7 +144,9 @@ class DemoViewer(Viewer):
             if len(self.frame_starts) > 1
             else "--"
         )
-        colors = {f"{self.tracker_name} crop": (255, 235, 0), "Recovery scan": (0, 175, 255), "Verify crop": (255, 150, 90)}
+        colors = {f"{self.tracker_name} crop": (255, 235, 0), "Recovery scan": (0, 175, 255), "VisDrone crop": (0, 175, 255), "Verify crop": (255, 150, 90)}
+        if any(label == "VisDrone crop" for label, _ in search_regions):
+            colors["Recovery scan"] = (40, 110, 215)
         legend_x = 12
         for label, (x, y, w, h) in search_regions:
             color = colors[label]
@@ -153,8 +155,9 @@ class DemoViewer(Viewer):
             for ink, thickness in [((20, 20, 20), 3), (color, 1)]:
                 cv2.putText(frame, label, origin, cv2.FONT_HERSHEY_SIMPLEX, 0.55, ink, thickness, cv2.LINE_AA)
             legend_x += cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)[0][0] + 20
-        x, y, w, h = np.rint(raw).astype(int)
-        cv2.rectangle(frame, (x, y), (x + w - 1, y + h - 1), (225, 70, 235), 4, cv2.LINE_AA)
+        if raw is not None:
+            x, y, w, h = np.rint(raw).astype(int)
+            cv2.rectangle(frame, (x, y), (x + w - 1, y + h - 1), (225, 70, 235), 4, cv2.LINE_AA)
         x, y, w, h = np.rint(filtered).astype(int)
         final_start, final_end = (x, y), (x + w - 1, y + h - 1)
         final_color = (0, 0, 255)
@@ -169,7 +172,7 @@ class DemoViewer(Viewer):
         text = (
             f"Frame {number}    Target score {score:.4f}    {status}"
             if score is not None
-            else "Frame 1    Seed box"
+            else f"Frame {number}    {status}" if number > 1 else "Frame 1    Seed box"
         )
         # Keep the forecast visible when the car passes behind the usual HUD position.
         hud = frame
@@ -237,6 +240,7 @@ def replay(
     gain_log=None,
     response_alerts=False,
     detector=None,
+    detector_on_loss=False,
     tracker_factory=Tracker,
     profile=None,
     recovery_mode="full",
@@ -330,7 +334,7 @@ def replay(
                     score = step_ms = visual_score = None
                 else:
                     t = perf_counter()
-                    detections = measure("detector_cpu", detector, frame) if detector is not None else None
+                    detections = measure("detector_cpu", detector, frame) if detector is not None and not detector_on_loss else None
                     if controller:
                         gray = measure("camera_preprocess", cv2.cvtColor, frame, cv2.COLOR_BGR2GRAY)
                         small = measure("camera_preprocess", cv2.pyrDown, gray)
@@ -382,7 +386,8 @@ def replay(
                                     controller.resume_from_seed_track(snapshots, locked_box, seed_velocity)
                                 locked_tracker = None
                         raw, score, filtered, tracking_state, visual_score = measure(
-                            "controller", controller.step, frame, number, gray, transform, detections
+                            "controller", controller.step, frame, number, gray, transform, detections,
+                            detector if detector_on_loss and locked_tracker is None else None
                         )
                         match = controller.last_match
                         prediction_points = controller.prediction_points
@@ -403,10 +408,12 @@ def replay(
                         visual_score = None
                     step_ms = (perf_counter() - t) * 1000
                 status = monitor.update(score)
+                if number > 1 and score is None and detector_on_loss:
+                    status = "VisDrone recovery"
                 # Evaluation-only reference is accessed after all inference and state updates.
                 iou = (
                     None
-                    if reference is None or score is None
+                    if reference is None or number == 1
                     else overlap(raw, reference[number - 1])
                 )
                 measure(
@@ -492,7 +499,7 @@ def replay(
                     key = viewer.draw(
                         frame,
                         number,
-                        match.nano_box if match is not None else raw,
+                        match.nano_box if match is not None else raw if score is not None else None,
                         filtered,
                         score,
                         tracking_state + " / " + status + (
@@ -541,7 +548,7 @@ def check_scores(blind, altered, frames):
         if any(left[k] != right[k] for k in ["frame", *keys]):
             raise AssertionError(f"Different predictions at frame {index + 1}")
         if index and (
-            not left["score"] or left["review_iou"] or not right["review_iou"]
+            left["review_iou"] or not right["review_iou"]
         ):
             raise AssertionError("Missing score or incorrect annotation control")
     return len(rows) - 1
@@ -581,7 +588,10 @@ def main():
     parser.add_argument("--detector-rknn", type=Path, help="Fuse car detections from a VisDrone model on NPU core 2")
     parser.add_argument("--profile", action="store_true", help="Record exclusive per-frame stage timings")
     parser.add_argument("--recovery-mode", choices=("full", "medium"), default="full")
+    parser.add_argument("--detector-on-loss", action="store_true", help="Use VisDrone only to recover lost cars")
     args = parser.parse_args()
+    if args.detector_on_loss and not (args.detector_rknn or args.detector_onnx):
+        parser.error("--detector-on-loss requires a detector model")
     if args.detector_rknn and (args.observer or args.runtime != "board"):
         parser.error("--detector-rknn requires board feedback mode")
     if args.detector_onnx and (args.observer or args.runtime != "simulator"):
@@ -669,6 +679,7 @@ def main():
             coast_frames=args.coast_frames,
             response_alerts=args.response_alerts,
             detector=detector,
+            detector_on_loss=args.detector_on_loss,
             tracker_factory=tracker_factory,
             profile=profile,
             recovery_mode=args.recovery_mode,
@@ -676,6 +687,7 @@ def main():
         )
         report = {
             "frames": frames,
+            "detector_on_loss": args.detector_on_loss,
             "recovery_mode": args.recovery_mode,
             "tracker": tracker_factory.name,
             "tracker_thresholds": {
@@ -722,6 +734,7 @@ def main():
                 altered,
                 reference=decoys,
                 detector=detector,
+                detector_on_loss=args.detector_on_loss,
                 tracker_factory=tracker_factory,
                 recovery_mode=args.recovery_mode,
                 response_alerts=args.response_alerts,
