@@ -38,11 +38,16 @@ class Tracker:
 
     def track(self, frame):
         search, side = crop(frame, self.box, 4, 256)
+        x, y, w, h = self.box
+        self.search_box = (round(x + (w - side) / 2), round(y + (h - side) / 2), side, side)
         score, size, offset = self.predict(search)
         width = score.shape[-1]
         margin = (16 - width) // 2
         response = self.window[margin:margin+width, margin:margin+width] * score.reshape(width, width)
         row, col = np.unravel_index(response.argmax(), response.shape)
+        self.center_scores = score.reshape(width, width)
+        self.selected_score = self.center_scores[row, col]
+        self.selected_cell = [int(row + margin), int(col + margin)]
         wh = size[0, :, row, col] * side
         center = self.box[:2] + self.box[2:] / 2
         center += ((np.array([col + margin, row + margin]) + offset[0, :, row, col]) / 16 - 0.5) * side

@@ -114,6 +114,24 @@
       "problemMatcher": []
     },
     {
+      "label": "SGLATrack + KalmanNet: Play car1 in RK3588 emulator with response alerts",
+      "type": "shell",
+      "command": "run=artifacts/sglatrack/feedback-car1-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --tracker sgla --show --pause-on-loss --response-alerts --gain-log --video data/car1.mp4 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SGLATrack + KalmanNet: Play car1 in RK3588 emulator with Medium recovery",
+      "type": "shell",
+      "command": "run=artifacts/sglatrack/medium-car1-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --tracker sgla --show --pause-on-loss --response-alerts --recovery-mode medium --gain-log --video data/car1.mp4 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "NanoTrack V3 + KalmanNet: Play car9 in RK3588 emulator with response alerts",
       "type": "shell",
       "command": "run=artifacts/kalmannet/runs/emu-car9-alerts-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --pause-on-loss --response-alerts --gain-log --video data/car9.avi --seed 439 438 99 169 --output \"$run\"",

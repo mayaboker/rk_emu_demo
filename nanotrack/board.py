@@ -11,6 +11,7 @@ import numpy as np
 
 from .data import TEST, digest, evaluate, frames, labels, write_json
 from .tracker import Params, Tracker
+from .profiling import measure
 from .viewer import PlaybackStopped, playback
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +57,8 @@ class Board:
 
     def run(self, name, *inputs):
         nhwc = [np.ascontiguousarray(x.transpose(0, 2, 3, 1)) for x in inputs]
-        outputs = self.graphs[name].inference(inputs=nhwc, data_format=["nhwc"] * len(inputs))
+        outputs = measure("rknn_" + name, self.graphs[name].inference,
+                          inputs=nhwc, data_format=["nhwc"] * len(inputs))
         if outputs is None or [o.shape for o in outputs] != self.shapes[name]:
             raise RuntimeError(f"Unexpected outputs for {name}: {None if outputs is None else [o.shape for o in outputs]}")
         return outputs

@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 from .data import overlap
+from .profiling import measure
 from .visdrone import associate
 
 
@@ -15,8 +16,7 @@ def bounded(box, bounds):
 
 
 def aim(tracker, box):
-    tracker.size = box[2:].copy()
-    tracker.center = box[:2] + tracker.size / 2
+    tracker.aim(box)
 
 
 def patch(gray, box):
@@ -121,7 +121,7 @@ def recovery_bounds(bounds, anchor, misses, edge):
     return lo, hi
 
 
-def locate(gray, lo, hi, templates, misses, motion):
+def locate(gray, lo, hi, templates, misses, motion, *, expanded=True):
     """Match saved views inside the recovery search area."""
     roi = gray[lo[1] : hi[1], lo[0] : hi[0]]
     coarse = misses >= 16
@@ -140,14 +140,14 @@ def locate(gray, lo, hi, templates, misses, motion):
         views = (
             (cv2.resize(v, None, fx=0.5 * scale, fy=0.5 * scale), embedding)
             for t, embedding in templates
-            for v in (
+            for v in ((
                 t,
                 np.rot90(t),
                 np.rot90(t, 2),
                 np.rot90(t, 3),
                 cv2.flip(t, 0),
                 cv2.flip(t, 1),
-            )
+            ) if expanded else (t,))
             for scale in (0.8, 1.0)
         )
     else:
@@ -202,7 +202,10 @@ ALERT_APPEARANCE_MIN = 0.45
 
 
 class Feedback:
-    def __init__(self, frame, seed, tracker, estimator, coast_frames=60, diagnostics=False, response_alerts=False):
+    def __init__(self, frame, seed, tracker, estimator, coast_frames=60, diagnostics=False, response_alerts=False, scan_worker=None):
+        self.scan_worker = scan_worker
+        self.last_scan_frame = None
+        self.failed_scans = 0
         self.response_alerts = response_alerts
         self.responses = ResponseHistory()
         self.coast_frames = coast_frames
@@ -233,7 +236,7 @@ class Feedback:
         self.velocity = velocity.copy()
         self.templates.clear()
         for _, frame, sample in snapshots:
-            self.tracker.initialize(frame, sample)
+            measure("template_cpu", self.tracker.initialize, frame, sample)
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             self.templates.append((patch(gray, sample), self.tracker.template))
         self.box = box.copy()
@@ -262,7 +265,7 @@ class Feedback:
         camera_box = self.box.copy()
         if transform is not None:
             camera_box = move_box(self.box, transform)
-            self.estimator.move_camera(transform)
+            measure("kalman_cpu", self.estimator.move_camera, transform)
             self.velocity = transform[:, :2] @ self.velocity
             self.last_center = transform[:, :2] @ self.last_center + transform[:, 2]
             if self.edge_velocity is not None:
@@ -280,10 +283,30 @@ class Feedback:
             if self.misses < horizon:
                 self.pending[:2] += self.velocity
             self.pending = bounded(self.pending, bounds)
+        # Known recovery frames can scan the same image while the first SOT pass runs.
+        scan_due = (
+            self.scan_worker is None or not misses_before or self.pending is not None
+            or self.last_scan_frame is None or number - self.last_scan_frame >= 3
+        )
+
+        def scan(lo, hi, views, misses, previous, transforms, expanded):
+            motion = motion_map(previous, gray, transforms) if previous is not None else None
+            return motion, locate(gray, lo, hi, views, misses, motion, expanded=expanded)
+
+        future = None
+        if self.scan_worker is not None and scan_due and misses_before:
+            anchor = self.pending if self.pending is not None else forecast
+            lo, hi = recovery_bounds(bounds, anchor, self.misses, edge)
+            expanded = self.failed_scans >= 3 or self.pending is not None
+            views = tuple(self.templates)
+            future = self.scan_worker.submit(
+                scan, lo, hi, views if expanded else views[-3:], self.misses,
+                motion_source if self.misses >= 3 else None, tuple(self.transforms), expanded,
+            )
         aim(self.tracker, forecast)
-        raw, score = self.tracker.track(frame)
-        self.search_regions = [("NanoTrack crop", self.tracker.search_box)]
-        match = associate(raw, score, detections) if detections is not None else None
+        raw, score = measure("sot_cpu", self.tracker.track, frame)
+        self.search_regions = [(f"{self.tracker.name} crop", self.tracker.search_box)]
+        match = measure("association", associate, raw, score, detections) if detections is not None else None
         if match is not None:
             raw = match.measurement
         initial_margin = self.tracker.margin
@@ -294,7 +317,7 @@ class Feedback:
         # A clipped object can score highly even when most of the target has left the frame.
         near_edge = np.any(raw[:2] < 2) or np.any(raw[:2] + raw[2:] > bounds - 2)
         raw = bounded(raw, bounds)
-        visual_score = appearance_score(gray, raw, self.templates)
+        visual_score = measure("appearance", appearance_score, gray, raw, self.templates)
         initial_raw = raw.copy()
         initial_score = score
         initial_visual = visual_score
@@ -303,8 +326,8 @@ class Feedback:
             self.misses = 1
             self.pending = None
         motion = (
-            motion_map(motion_source, gray, self.transforms)
-            if motion_source is not None and (self.misses >= 3 or visual_mismatch)
+            measure("motion_map", motion_map, motion_source, gray, self.transforms)
+            if self.scan_worker is None and motion_source is not None and (self.misses >= 3 or visual_mismatch)
             else None
         )
         evidence = None
@@ -328,11 +351,24 @@ class Feedback:
             and self.edge_velocity is not None
             and np.linalg.norm(self.edge_velocity) > 2
         )
-        if score < 0.95 or self.misses or stalled:
+        scanned = scan_due and bool(score < self.tracker.tracking_threshold or self.misses or stalled)
+        if scanned:
             anchor = self.pending if self.pending is not None else forecast
             lo, hi = recovery_bounds(bounds, anchor, self.misses, edge)
             self.search_regions.append(("Recovery scan", (*lo, *(hi - lo))))
-            evidence = locate(gray, lo, hi, self.templates, self.misses, motion)
+            self.last_scan_frame = number
+            if future is not None:
+                motion, evidence = measure("recovery_scan", future.result)
+            elif self.scan_worker is not None:
+                expanded = self.failed_scans >= 3
+                views = tuple(self.templates)
+                motion, evidence = measure(
+                    "recovery_scan", scan, lo, hi, views if expanded else views[-3:],
+                    self.misses, motion_source if self.misses >= 3 or visual_mismatch else None,
+                    tuple(self.transforms), expanded,
+                )
+            else:
+                evidence = measure("recovery_scan", locate, gray, lo, hi, self.templates, self.misses, motion)
         agrees = evidence is not None and overlap(evidence[1], raw) > 0.45
         verification = None
         final_siamese = initial_siamese
@@ -342,14 +378,14 @@ class Feedback:
         def previous_view_score(candidate, confidence, saved_view_score):
             if not (
                 self.response_alerts and self.misses >= 16 and pending_before is not None
-                and saved_view_score < RECOVERY_APPEARANCE_MIN and confidence >= 0.95
+                and saved_view_score < RECOVERY_APPEARANCE_MIN and confidence >= self.tracker.tracking_threshold
                 and motion is not None and evidence[0] >= 0.65
                 and overlap(candidate, self.pending) > 0.35
             ):
                 return None
             prior_patch = patch(self.history[-2], pending_before)
             if prior_patch.size and prior_patch.std() >= 6:
-                return appearance_score(gray, candidate, [(prior_patch, None)])
+                return measure("appearance", appearance_score, gray, candidate, [(prior_patch, None)])
             return None
 
         if agrees:
@@ -359,9 +395,9 @@ class Feedback:
             aim(self.tracker, evidence[1])
             original_template = self.tracker.template
             self.tracker.template = evidence[2]
-            candidate, confidence = self.tracker.track(frame)
+            candidate, confidence = measure("sot_cpu", self.tracker.track, frame)
             self.search_regions.append(("Verify crop", self.tracker.search_box))
-            candidate_match = associate(candidate, confidence, detections) if detections is not None else None
+            candidate_match = measure("association", associate, candidate, confidence, detections) if detections is not None else None
             if candidate_match is not None:
                 candidate = candidate_match.measurement
             verification = {
@@ -370,14 +406,14 @@ class Feedback:
                 "evidence_overlap": overlap(evidence[1], candidate),
             }
             if self.diagnostics:
-                verification["appearance_score"] = appearance_score(
-                    gray, candidate, self.templates
+                verification["appearance_score"] = measure(
+                    "appearance", appearance_score, gray, candidate, self.templates
                 )
                 verification["siamese"] = self.tracker.last_diagnostic
             self.tracker.template = original_template
-            if overlap(evidence[1], candidate) > 0.45 and confidence > 0.35 and (candidate_match is None or candidate_match.supported):
+            if overlap(evidence[1], candidate) > 0.45 and confidence > self.tracker.recovery_threshold and (candidate_match is None or candidate_match.supported):
                 candidate = bounded(candidate, bounds)
-                candidate_visual = appearance_score(gray, candidate, self.templates)
+                candidate_visual = measure("appearance", appearance_score, gray, candidate, self.templates)
                 consecutive_patch_score = previous_view_score(candidate, confidence, candidate_visual)
                 confirmed_by_previous_view = consecutive_patch_score is not None and consecutive_patch_score >= 0.40
                 if candidate_visual >= RECOVERY_APPEARANCE_MIN or confirmed_by_previous_view:
@@ -388,7 +424,7 @@ class Feedback:
                     final_siamese = self.tracker.last_diagnostic
                     margin = self.tracker.margin
         trusted = (
-            (score >= 0.95 or (agrees and score > 0.35))
+            (score >= self.tracker.tracking_threshold or (agrees and score > self.tracker.recovery_threshold))
             and not stalled
             and visual_score >= APPEARANCE_MIN
         )
@@ -406,7 +442,7 @@ class Feedback:
         if self.misses:
             trusted = (
                 agrees
-                and score > 0.35
+                and score > self.tracker.recovery_threshold
                 and (visual_score >= RECOVERY_APPEARANCE_MIN or confirmed_by_previous_view)
                 and plausible
                 # A distant recovery candidate also needs a normal appearance match.
@@ -419,6 +455,11 @@ class Feedback:
                 and overlap(current, self.pending) > 0.35
             )
             self.pending = current
+        if self.scan_worker is not None:
+            if trusted:
+                self.failed_scans = 0
+            elif scanned and self.pending is None:
+                self.failed_scans += 1
         self.last_match = match
         if match is not None and not match.supported:
             trusted = False
@@ -429,7 +470,7 @@ class Feedback:
                 self.edge_still = 0
                 self.estimator.reset(raw)
                 self.velocity = np.zeros(2)
-            filtered = bounded(self.estimator.update(raw), bounds)
+            filtered = bounded(measure("kalman_cpu", self.estimator.update, raw), bounds)
             delta = filtered[:2] + filtered[2:] / 2 - camera_box[:2] - camera_box[2:] / 2
             if not recovered:
                 self.velocity = 0.45 * self.velocity + 0.55 * np.clip(
@@ -440,9 +481,9 @@ class Feedback:
             self.box = filtered
             if self.response_alerts:
                 self.responses.accepted.append(margin)
-            refresh = recovered or (not alert and number % 8 == 0 and score > 0.90)
+            refresh = recovered or (not alert and number % 8 == 0 and score > self.tracker.refresh_threshold)
             if refresh:
-                self.tracker.initialize(frame, raw)
+                measure("template_cpu", self.tracker.initialize, frame, raw)
                 if not near_edge or confirmed_by_previous_view:
                     self.templates.append((patch(gray, raw), self.tracker.template))
 
@@ -470,7 +511,7 @@ class Feedback:
                 self.last_reason = "response_unconfirmed"
             elif stalled:
                 self.last_reason = "edge_stall"
-            elif score < 0.95:
+            elif score < self.tracker.tracking_threshold:
                 self.last_reason = "low_network_score"
             else:
                 self.last_reason = "recovery_unconfirmed"
@@ -493,6 +534,7 @@ class Feedback:
                 "initial_network_score": initial_score,
                 "initial_appearance_score": initial_visual,
                 "saved_views": views_before,
+                "recovery_scan_ran": scanned,
                 "camera_motion_available": motion is not None,
                 "appearance_mismatch": visual_mismatch,
                 "edge_stall": bool(stalled),

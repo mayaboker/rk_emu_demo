@@ -1,11 +1,13 @@
-"""Replay NanoTrack INT8 with KalmanNet feedback on RK3588 or its simulator."""
+"""Replay NanoTrack or SGLATrack with KalmanNet feedback on RK3588."""
 
 import argparse
 import csv
 import json
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, nullcontext
 from pathlib import Path
+from functools import partial
 from time import perf_counter
 
 import cv2
@@ -18,8 +20,9 @@ from .recovery import (
     aim, appearance_score, bounded, camera_transform, move_box, patch,
 )
 from .tracker import Params, Tracker
+from .profiling import Profile, measure
 from .viewer import PlaybackStopped, Viewer
-from .visdrone import associate, detect, simulator as detector_simulator
+from .visdrone import associate, detect, detect_board, simulator as detector_simulator
 
 ART = ROOT / "artifacts"
 MODEL = ART / "kalmannet"
@@ -125,6 +128,7 @@ class DemoViewer(Viewer):
         super().__init__(profile, model)
         self.frame_starts = deque(maxlen=31)
         self.runtime = runtime
+        self.tracker_name = model.split(" + ")[0]
         self.pause_on_loss = pause_on_loss
         self.in_loss = False
         self.paused = False
@@ -140,7 +144,7 @@ class DemoViewer(Viewer):
             if len(self.frame_starts) > 1
             else "--"
         )
-        colors = {"NanoTrack crop": (255, 235, 0), "Recovery scan": (0, 175, 255), "Verify crop": (255, 150, 90)}
+        colors = {f"{self.tracker_name} crop": (255, 235, 0), "Recovery scan": (0, 175, 255), "Verify crop": (255, 150, 90)}
         legend_x = 12
         for label, (x, y, w, h) in search_regions:
             color = colors[label]
@@ -179,7 +183,7 @@ class DemoViewer(Viewer):
                 (245, 245, 245),
             ),
             (text, (18, 36), (245, 245, 245)),
-            ("NanoTrack / " + ("core 0" if self.runtime == "board" else "simulator"), (18, 66), (225, 70, 235)),
+            (self.tracker_name + " / " + ("core 0" if self.runtime == "board" else "simulator"), (18, 66), (225, 70, 235)),
             ("Final estimate / " + ("core 1" if self.runtime == "board" else "simulator"), (300, 66), final_color),
             ("R: search", (590, 66), (240, 240, 240)),
         ]:
@@ -233,10 +237,14 @@ def replay(
     gain_log=None,
     response_alerts=False,
     detector=None,
+    tracker_factory=Tracker,
+    profile=None,
+    recovery_mode="full",
 ):
-    tracker = Tracker(tracker_graph, params, diagnostics=gain_log is not None)
+    tracker = tracker_factory(tracker_graph, params, diagnostics=gain_log is not None)
     estimator = BoxEstimator(gain_graph, seed, diagnostics=gain_log is not None)
     monitor = ConfidenceMonitor()
+    monitor.threshold = tracker.tracking_threshold
     cap = cv2.VideoCapture(str(video))
     count = 0
     try:
@@ -244,7 +252,9 @@ def replay(
             raise OSError(f"Cannot open {video}")
         with output.open("x") as fp, (
             gain_log.open("x") if gain_log is not None else nullcontext()
-        ) as gain_fp:
+        ) as gain_fp, (profile.activate() if profile else nullcontext()), (
+            ThreadPoolExecutor(max_workers=1) if recovery_mode == "medium" else nullcontext()
+        ) as scan_worker:
             writer = csv.writer(fp)
             writer.writerow(
                 [
@@ -270,7 +280,7 @@ def replay(
                 raise ValueError(f"Invalid frame count for {video}")
             for number in range(1, length + 1):
                 start = perf_counter()
-                ok, frame = cap.read()
+                ok, frame = measure("decode_io", cap.read)
                 if not ok:
                     raise OSError(f"Missing frame {number}")
                 match = None
@@ -289,6 +299,7 @@ def replay(
                             coast_frames,
                             diagnostics=gain_log is not None,
                             response_alerts=response_alerts,
+                            scan_worker=scan_worker,
                         )
                         if feedback
                         else None
@@ -296,7 +307,7 @@ def replay(
                     # Preserve the seed template while building the adaptive appearance history.
                     locked_tracker = None
                     if feedback:
-                        locked_tracker = Tracker(
+                        locked_tracker = tracker_factory(
                             tracker_graph, params, diagnostics=gain_log is not None
                         )
                         locked_tracker.initialize(frame, seed)
@@ -319,27 +330,27 @@ def replay(
                     score = step_ms = visual_score = None
                 else:
                     t = perf_counter()
-                    detections = detect(detector, frame) if detector is not None else None
+                    detections = measure("detector_cpu", detector, frame) if detector is not None else None
                     if controller:
-                        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-                        small = cv2.pyrDown(gray)
+                        gray = measure("camera_preprocess", cv2.cvtColor, frame, cv2.COLOR_BGR2GRAY)
+                        small = measure("camera_preprocess", cv2.pyrDown, gray)
                         active_box = locked_box if locked_tracker is not None else controller.box
-                        transform = camera_transform(previous_small, small, active_box)
+                        transform = measure("camera_alignment", camera_transform, previous_small, small, active_box)
                         previous_small = small
                         if locked_tracker is not None:
                             camera_box = locked_box.copy()
                             if transform is not None:
                                 camera_box = move_box(locked_box, transform)
-                                locked_filter.move_camera(transform)
+                                measure("kalman_cpu", locked_filter.move_camera, transform)
                             prior = locked_filter.prediction()
                             aim(locked_tracker, bounded(prior, frame.shape[1::-1]))
                             seed_points = (camera_box[:2] + camera_box[2:] / 2, prior[:2] + prior[2:] / 2)
-                            locked_raw, locked_score = locked_tracker.track(frame)
-                            locked_match = associate(locked_raw, locked_score, detections) if detections is not None else None
+                            locked_raw, locked_score = measure("sot_cpu", locked_tracker.track, frame)
+                            locked_match = measure("association", associate, locked_raw, locked_score, detections) if detections is not None else None
                             if locked_match is not None:
                                 locked_raw = locked_match.measurement
-                            locked_visual = appearance_score(gray, locked_raw, seed_views)
-                            seed_trusted = locked_score >= 0.95 and locked_visual >= APPEARANCE_MIN
+                            locked_visual = measure("appearance", appearance_score, gray, locked_raw, seed_views)
+                            seed_trusted = locked_score >= locked_tracker.tracking_threshold and locked_visual >= APPEARANCE_MIN
                             seed_trusted = seed_trusted and (locked_match is None or locked_match.supported)
                             threshold = seed_history.threshold() if response_alerts else None
                             seed_alert = threshold is not None and locked_tracker.margin < threshold
@@ -354,7 +365,7 @@ def replay(
                             if seed_trusted:
                                 if response_alerts:
                                     seed_history.accepted.append(locked_tracker.margin)
-                                locked_box = locked_filter.update(locked_raw)
+                                locked_box = measure("kalman_cpu", locked_filter.update, locked_raw)
                                 seed_velocity = locked_box[:2] + locked_box[2:] / 2 - seed_points[0]
                             if seed_trusted and not seed_alert and number % 8 == 0:
                                 sample = bounded(locked_box, frame.shape[1::-1])
@@ -370,8 +381,8 @@ def replay(
                                 if overlap(controller.box, snapshots[-1][2]) <= 0.35:
                                     controller.resume_from_seed_track(snapshots, locked_box, seed_velocity)
                                 locked_tracker = None
-                        raw, score, filtered, tracking_state, visual_score = controller.step(
-                            frame, number, gray, transform, detections
+                        raw, score, filtered, tracking_state, visual_score = measure(
+                            "controller", controller.step, frame, number, gray, transform, detections
                         )
                         match = controller.last_match
                         prediction_points = controller.prediction_points
@@ -386,8 +397,8 @@ def replay(
                                 locked_visual,
                             )
                     else:
-                        raw, score = tracker.track(frame)
-                        filtered = estimator.update(raw)
+                        raw, score = measure("sot_cpu", tracker.track, frame)
+                        filtered = measure("kalman_cpu", estimator.update, raw)
                         tracking_state = "Observer"
                         visual_score = None
                     step_ms = (perf_counter() - t) * 1000
@@ -398,7 +409,8 @@ def replay(
                     if reference is None or score is None
                     else overlap(raw, reference[number - 1])
                 )
-                writer.writerow(
+                measure(
+                    "output_io", writer.writerow,
                     [
                         number,
                         score,
@@ -427,7 +439,7 @@ def replay(
                             if seed_selected or controller is None
                             else controller.last_accepted
                         )
-                        step = selected.last_step if applied else selected.inspect(raw)
+                        step = selected.last_step if applied else measure("kalman_cpu", selected.inspect, raw)
                         if step is None:
                             raise RuntimeError(f"Missing KalmanNet diagnostics at frame {number}")
                         record = {
@@ -465,15 +477,16 @@ def replay(
                         }
                     if match is not None:
                         record["detector_fusion"] = match.record()
-                    gain_fp.write(json.dumps(record, allow_nan=False) + "\n")
+                    encoded = measure("log_encode", json.dumps, record, allow_nan=False)
+                    measure("output_io", gain_fp.write, encoded + "\n")
                 count += 1
                 if viewer:
                     search_regions = []
                     if number > 1:
                         if controller is None:
-                            search_regions = [("NanoTrack crop", tracker.search_box)]
+                            search_regions = [(f"{tracker.name} crop", tracker.search_box)]
                         elif locked_tracker is not None:
-                            search_regions = [("NanoTrack crop", locked_tracker.search_box)]
+                            search_regions = [(f"{tracker.name} crop", locked_tracker.search_box)]
                         else:
                             search_regions = controller.search_regions
                     key = viewer.draw(
@@ -495,6 +508,8 @@ def replay(
                         locked_tracker = None
                         controller.request_search()
                         print(f"Manual search requested at frame {number}", flush=True)
+                if profile is not None:
+                    profile.finish_frame(number, tracking_state, start)
     finally:
         cap.release()
     return count
@@ -558,10 +573,17 @@ def main():
         action="store_true",
         help="Save per-frame Kalman gain, innovation, and measurement decisions",
     )
-    parser.add_argument("--response-alerts", action="store_true", help="Verify measurements after a drop in Siamese logit margin")
+    parser.add_argument("--response-alerts", action="store_true", help="Verify measurements after a drop in the tracker response")
     parser.add_argument("--pause-on-loss", action="store_true", help="Pause the viewer on entry into recovery")
     parser.add_argument("--detector-onnx", type=Path, help="Fuse car detections from the RK3588 VisDrone simulator")
+    parser.add_argument("--tracker", choices=("nano", "sgla"), default="nano",
+                        help="Single-object tracker used for proposals and recovery verification")
+    parser.add_argument("--detector-rknn", type=Path, help="Fuse car detections from a VisDrone model on NPU core 2")
+    parser.add_argument("--profile", action="store_true", help="Record exclusive per-frame stage timings")
+    parser.add_argument("--recovery-mode", choices=("full", "medium"), default="full")
     args = parser.parse_args()
+    if args.detector_rknn and (args.observer or args.runtime != "board"):
+        parser.error("--detector-rknn requires board feedback mode")
     if args.detector_onnx and (args.observer or args.runtime != "simulator"):
         parser.error("--detector-onnx requires simulator feedback mode")
     if args.response_alerts and args.observer:
@@ -583,11 +605,24 @@ def main():
     ]
     params = Params(**json.loads((ART / "frozen.json").read_text())["params"])
     manifest = json.loads((MODEL / "model.json").read_text())
+    tracker_factory = Tracker
+    if args.tracker == "sgla":
+        from sglatrack.feedback import FeedbackTracker, simulator as sgla_simulator
+
+        tracker_factory = FeedbackTracker
+        candidate_dir = ART / "sglatrack/tuning/c25"
     with ExitStack() as stack:
         if args.runtime == "board":
             from rknnlite.api import RKNNLite
 
-            nano = Board(stack, original, core_mask=RKNNLite.NPU_CORE_0)
+            if args.tracker == "sgla":
+                candidate = json.loads((candidate_dir / "model.json").read_text())
+                width = candidate["output_width"]
+                tracker_graph = Board(stack, {"tracker": candidate["sha256"]}, directory=candidate_dir,
+                             shapes={"tracker": [(1, channels, width, width) for channels in (1, 2, 2)]},
+                             core_mask=RKNNLite.NPU_CORE_0)
+            else:
+                tracker_graph = Board(stack, original, core_mask=RKNNLite.NPU_CORE_0)
             gain = Board(
                 stack,
                 {"gain": manifest["sha256"]},
@@ -598,21 +633,32 @@ def main():
         else:
             from .backend import GainSimulator, Simulator
 
-            nano = Simulator("int8", ART, export=False)
-            stack.callback(nano.close)
+            if args.tracker == "sgla":
+                tracker_graph = stack.enter_context(sgla_simulator(candidate_dir))
+            else:
+                tracker_graph = Simulator("int8", ART, export=False)
+                stack.callback(tracker_graph.close)
             gain = GainSimulator(MODEL / "gain.onnx")
             stack.callback(gain.close)
         error = verify_gain(gain, manifest)
         viewer = None
         if args.show:
-            viewer = DemoViewer("RK3588 " + args.runtime, "NanoTrack + KalmanNet", args.runtime, args.pause_on_loss)
+            viewer = DemoViewer("RK3588 " + args.runtime, f"{tracker_factory.name} + KalmanNet", args.runtime, args.pause_on_loss)
             cv2.namedWindow(viewer.title, cv2.WINDOW_NORMAL)
             stack.callback(cv2.destroyAllWindows)
-        detector = stack.enter_context(detector_simulator(args.detector_onnx)) if args.detector_onnx else None
+        detector = None
+        if args.detector_onnx:
+            detector = partial(detect, stack.enter_context(detector_simulator(args.detector_onnx)))
+        elif args.detector_rknn:
+            path = args.detector_rknn
+            graph = Board(stack, {path.stem: digest(path)}, directory=path.parent,
+                          shapes={path.stem: [(1, 14, 5040)]}, core_mask=RKNNLite.NPU_CORE_2)
+            detector = partial(detect_board, graph, path.stem)
         blind = args.output / "blind.csv"
+        profile = Profile() if args.profile else None
         started = perf_counter()
         frames = replay(
-            nano,
+            tracker_graph,
             gain,
             params,
             seed,
@@ -623,10 +669,20 @@ def main():
             coast_frames=args.coast_frames,
             response_alerts=args.response_alerts,
             detector=detector,
+            tracker_factory=tracker_factory,
+            profile=profile,
+            recovery_mode=args.recovery_mode,
             gain_log=args.output / "gain.jsonl" if args.gain_log else None,
         )
         report = {
             "frames": frames,
+            "recovery_mode": args.recovery_mode,
+            "tracker": tracker_factory.name,
+            "tracker_thresholds": {
+                "tracking": tracker_factory.tracking_threshold,
+                "recovery": tracker_factory.recovery_threshold,
+                "refresh": tracker_factory.refresh_threshold,
+            },
             "video": args.video.name,
             "replay_fps": (frames - 1) / (perf_counter() - started),
             "feedback": not args.observer,
@@ -634,15 +690,24 @@ def main():
             "coast_frames": args.coast_frames,
             "seed": seed.tolist(),
             "runtime": args.runtime,
-            "nanotrack_core": 0 if args.runtime == "board" else None,
+            "nanotrack_core": 0 if args.runtime == "board" and args.tracker == "nano" else None,
+            "sglatrack_core": 0 if args.runtime == "board" and args.tracker == "sgla" else None,
             "kalmannet_core": 1 if args.runtime == "board" else None,
             "fixture_max_abs_error": error,
             "kalmannet_sha256": manifest["sha256"],
         }
+        if profile is not None:
+            with (args.output / "profile.jsonl").open("x") as fp:
+                for row in profile.rows:
+                    fp.write(json.dumps(row) + "\n")
+            report["profile"] = "profile.jsonl"
         if args.runtime == "simulator":
             report["kalmannet_onnx_sha256"] = digest(MODEL / "gain.onnx")
         if args.detector_onnx:
             report["detector_onnx_sha256"] = digest(args.detector_onnx)
+        if args.detector_rknn:
+            report["detector_rknn_sha256"] = digest(args.detector_rknn)
+            report["detector_core"] = 2
         if args.gain_log:
             report["gain_log"] = "gain.jsonl"
         if args.audit:
@@ -650,13 +715,15 @@ def main():
             rng = np.random.default_rng(19)
             decoys = rng.uniform([0, 0, 10, 10], [1150, 620, 100, 80], size=(frames, 4))
             replay(
-                nano,
+                tracker_graph,
                 gain,
                 params,
                 seed,
                 altered,
                 reference=decoys,
                 detector=detector,
+                tracker_factory=tracker_factory,
+                recovery_mode=args.recovery_mode,
                 response_alerts=args.response_alerts,
                 video=args.video,
                 coast_frames=args.coast_frames,

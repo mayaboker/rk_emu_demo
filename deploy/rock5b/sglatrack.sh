@@ -31,7 +31,7 @@ base=artifacts/sglatrack
 if [[ ! -s "$base/fixtures/models.json" || ! -s "$base/fixtures/fp16.npz" || ! -s "$base/fixtures/mixed.npz" ]]; then
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m sglatrack.board_fixtures
 fi
-files=(nanotrack/{__init__,board,data,tracker,viewer}.py sglatrack/{__init__,tracker,board}.py
+files=(nanotrack/{__init__,board,data,tracker,viewer,profiling}.py sglatrack/{__init__,tracker,board}.py
        deploy/rock5b/vendor/librknnrt.so data/car1.mp4 data/anno/UAV123_10fps/car1_{1,2,3}.txt
        "$base"/models/{fp16,mixed}/*.rknn "$base"/fixtures/{models.json,fp16.npz,mixed.npz}
        "$base/car1/onnx/summary.json")

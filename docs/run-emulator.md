@@ -90,3 +90,25 @@ To build the RKNN and run detector-only playback to a new directory, use the exi
 ```bash
 uv run --frozen python -m nanotrack.visdrone artifacts/visdrone/visdrone.onnx data/car9.avi artifacts/visdrone/car9-replay
 ```
+
+### SGLATrack alternative
+
+Run **SGLATrack + KalmanNet: Play car1 in RK3588 emulator with response alerts** for a single-seed replay with camera compensation, KalmanNet, and the recovery controller. The task selects `--tracker sgla` and builds the packed INT8 SGLATrack candidate 25 from `artifacts/sglatrack/tuning/c25`. Omitting `--tracker sgla` selects NanoTrack.
+
+SGLATrack uses its raw center-head score at the location chosen by the windowed response. The initial SGLATrack thresholds are 0.45 for tracking, above 0.25 for recovery verification, and above 0.40 for routine template refresh. Response alerts compare the log odds of that center score over time. These thresholds are starting values for evaluation. The appearance, motion, two-sighting confirmation, and detector association checks are shared with NanoTrack.
+
+For a physical ROCK 5B benchmark, copy the SGLATrack candidate 25 RKNN and manifest and the KalmanNet RKNN and fixtures into their project paths on the board. Run the benchmark from the board's project root:
+
+```bash
+.venv/bin/python -m nanotrack.kalmannet --tracker sgla --runtime board \
+  --benchmark --response-alerts \
+  --output artifacts/sglatrack/board-car1
+```
+
+The board assigns SGLATrack and KalmanNet to NPU cores 0 and 1. For a detector-on comparison, add `--detector-rknn artifacts/visdrone/car9/visdrone-rk3588-fp16.rknn` with the model present on the board. That option runs VisDrone on core 2. Benchmark mode runs without display or frame pacing. The replay FPS includes video decoding, and the per-frame `step_ms` in `blind.csv` covers the tracking pipeline after decoding.
+
+Add `--profile` to write `profile.jsonl` with per-frame wall-clock timings and call counts. Timings inside an RKNN call are attributed to that model's runtime dispatch, input transfer, inference and output retrieval together. The surrounding stage accounts for the remaining host work. Each row includes video decoding, buffered CSV or enabled gain-log writes, and an unassigned remainder. Enable `--gain-log` separately to include diagnostic overhead. Run without `--show` for an unpaced benchmark.
+
+**Medium recovery.** Add `--recovery-mode medium` or select the corresponding SGLATrack car1 VS Code task. When recovery starts, run a scan immediately, then scan every third frame while lost. A pending candidate triggers a scan on the next frame. The initial scans try the three most recent views. After three unsuccessful scans or while confirming a candidate, the search uses all retained views and the existing rotation and flip variants in long recovery.
+
+During an ongoing loss, one CPU worker can scan the current frame while the first SGLATrack pass runs. The replay uses the worker result on that same frame. The recovery stage in `--profile` records synchronous scan time or time waiting for the worker. Work overlapped with SGLATrack is included once in frame wall time.

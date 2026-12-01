@@ -90,6 +90,11 @@ def detect(model, frame):
     return decode(outputs[0], transform, frame.shape)
 
 
+def detect_board(graph, name, frame):
+    tensor, transform = prepare(frame)
+    return decode(graph.run(name, tensor)[0], transform, frame.shape)
+
+
 @dataclass
 class Match:
     nano_box: np.ndarray

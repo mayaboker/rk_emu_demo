@@ -36,6 +36,15 @@ def crop(frame, center, side, output, mean):
 
 
 class Tracker:
+    name = "NanoTrack"
+    tracking_threshold = 0.95
+    recovery_threshold = 0.35
+    refresh_threshold = 0.90
+
+    def aim(self, box):
+        self.size = box[2:].copy()
+        self.center = box[:2] + self.size / 2
+
     def __init__(self, backend, params, diagnostics=False):
         self.backend = backend
         self.params = params
