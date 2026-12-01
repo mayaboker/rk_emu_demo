@@ -4,7 +4,7 @@ import argparse
 import csv
 import json
 from collections import deque
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from pathlib import Path
 from time import perf_counter
 
@@ -13,9 +13,13 @@ import numpy as np
 
 from .board import ROOT, VIDEO, Board
 from .data import ConfidenceMonitor, digest, overlap, write_json
-from .recovery import APPEARANCE_MIN, Feedback, appearance_score, bounded, patch
+from .recovery import (
+    ALERT_APPEARANCE_MIN, APPEARANCE_MIN, Feedback, ResponseHistory,
+    aim, appearance_score, bounded, camera_transform, move_box, patch,
+)
 from .tracker import Params, Tracker
 from .viewer import PlaybackStopped, Viewer
+from .visdrone import associate, detect, simulator as detector_simulator
 
 ART = ROOT / "artifacts"
 MODEL = ART / "kalmannet"
@@ -23,19 +27,45 @@ DEFAULT_SEED = (622, 475, 69, 89)  # Known first-frame ROI, zero-based xywh.
 
 
 class BoxEstimator:
-    def __init__(self, graph, seed):
+    def __init__(self, graph, seed, diagnostics=False):
         self.graph = graph
+        self.diagnostics = diagnostics
         self.reset(seed)
 
     def reset(self, seed):
-        self.origin = np.asarray(seed, dtype=np.float32)
-        self.scale = np.tile(self.origin[2:], 2)
+        self.seed_size = np.asarray(seed[2:], dtype=float).copy()
+        self.seed_center = np.asarray(seed[:2], dtype=float) + self.seed_size / 2
         self.x = np.zeros(4, np.float32)
         self.previous = self.last_obs = self.last_prior = self.x
         self.hidden = np.tile(np.eye(4, dtype=np.float32).flatten(), 3)
+        self.last_step = None
 
-    def update(self, box):
-        obs = (box.astype(np.float32) - self.origin) / self.scale
+    def encode(self, box):
+        size = np.asarray(box[2:], dtype=float)
+        log_w, log_h = np.log(size / self.seed_size)
+        center = box[:2] + size / 2
+        return np.asarray([*((center - self.seed_center) / self.seed_size),
+                           (log_w + log_h) / 2, log_w - log_h], dtype=np.float32)
+
+    def decode(self, state):
+        center = self.seed_center + state[:2] * self.seed_size
+        log_size, log_aspect = state[2:]
+        size = self.seed_size * np.exp([log_size + log_aspect / 2, log_size - log_aspect / 2])
+        return np.r_[center - size / 2, size]
+
+    def move_camera(self, transform):
+        for name in ("x", "previous", "last_obs", "last_prior"):
+            state = getattr(self, name).copy()
+            center = self.seed_center + state[:2] * self.seed_size
+            moved = transform[:, :2] @ center + transform[:, 2]
+            state[:2] = (moved - self.seed_center) / self.seed_size
+            setattr(self, name, state)
+
+    def prediction(self):
+        return self.decode(self.x + 0.7 * (self.x - self.previous))
+
+    def _evaluate(self, box):
+        obs = self.encode(box)
         prior = self.x + 0.7 * (self.x - self.previous)
         residual = obs - prior
         features = [
@@ -55,19 +85,52 @@ class BoxEstimator:
         result = self.graph.run("gain", inp)[0].ravel()
         if not np.isfinite(result).all():
             raise ValueError("Nonfinite KalmanNet output")
+        gain = result[:16].reshape(4, 4)
+        estimate = prior + gain @ residual
+        return obs, prior, residual, gain, result[16:], estimate
+
+    def _describe(self, box, prior, residual, gain, estimate):
+        predicted = self.decode(prior)
+        corrected = self.decode(estimate)
+        return {
+            "prediction_xywh": predicted.tolist(),
+            "measurement_xywh": np.asarray(box).tolist(),
+            "innovation_xywh": (np.asarray(box) - predicted).tolist(),
+            "innovation_normalized": residual.tolist(),
+            "gain_coordinates": ["center_x_normalized", "center_y_normalized", "log_linear_size", "log_aspect_ratio"],
+            "predicted_aspect_ratio": float(predicted[2] / predicted[3]),
+            "measured_aspect_ratio": float(box[2] / box[3]),
+            "estimated_aspect_ratio": float(corrected[2] / corrected[3]),
+            "gain": gain.tolist(),
+            "hypothetical_estimate_xywh": corrected.tolist(),
+        }
+
+    def inspect(self, box):
+        """Evaluate a rejected measurement without changing filter state."""
+        _, prior, residual, gain, _, estimate = self._evaluate(box)
+        return self._describe(box, prior, residual, gain, estimate)
+
+    def update(self, box):
+        obs, prior, residual, gain, hidden, estimate = self._evaluate(box)
+        if self.diagnostics:
+            self.last_step = self._describe(box, prior, residual, gain, estimate)
         self.previous, self.last_prior, self.last_obs = self.x, prior, obs
-        self.x = prior + result[:16].reshape(4, 4) @ residual
-        self.hidden = result[16:]
-        return self.origin + self.scale * self.x
+        self.x = estimate
+        self.hidden = hidden
+        return self.decode(self.x)
 
 
 class DemoViewer(Viewer):
-    def __init__(self, profile, model, runtime):
+    def __init__(self, profile, model, runtime, pause_on_loss=False):
         super().__init__(profile, model)
         self.frame_starts = deque(maxlen=31)
         self.runtime = runtime
+        self.pause_on_loss = pause_on_loss
+        self.in_loss = False
+        self.paused = False
+        self.slow = False
 
-    def draw(self, frame, number, raw, filtered, score, status, start, step_ms):
+    def draw(self, frame, number, raw, filtered, score, status, start, step_ms, search_regions=(), tracking_state=None, prediction_points=None):
         self.frame_starts.append(start)
         if step_ms is not None:
             self.durations.append(step_ms)
@@ -77,20 +140,38 @@ class DemoViewer(Viewer):
             if len(self.frame_starts) > 1
             else "--"
         )
-        for box, color, width in [
-            (raw, (225, 70, 235), 4),
-            (filtered, (80, 240, 100), 2),
-        ]:
-            x, y, w, h = np.rint(box).astype(int)
-            cv2.rectangle(
-                frame, (x, y), (x + w - 1, y + h - 1), color, width, cv2.LINE_AA
-            )
+        colors = {"NanoTrack crop": (255, 235, 0), "Recovery scan": (0, 175, 255), "Verify crop": (255, 150, 90)}
+        legend_x = 12
+        for label, (x, y, w, h) in search_regions:
+            color = colors[label]
+            cv2.rectangle(frame, (x, y), (x + w - 1, y + h - 1), color, 1, cv2.LINE_AA)
+            origin = (legend_x, frame.shape[0] - 12)
+            for ink, thickness in [((20, 20, 20), 3), (color, 1)]:
+                cv2.putText(frame, label, origin, cv2.FONT_HERSHEY_SIMPLEX, 0.55, ink, thickness, cv2.LINE_AA)
+            legend_x += cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)[0][0] + 20
+        x, y, w, h = np.rint(raw).astype(int)
+        cv2.rectangle(frame, (x, y), (x + w - 1, y + h - 1), (225, 70, 235), 4, cv2.LINE_AA)
+        x, y, w, h = np.rint(filtered).astype(int)
+        final_start, final_end = (x, y), (x + w - 1, y + h - 1)
+        final_color = (0, 0, 255)
+        if prediction_points is not None:
+            camera, forecast = [tuple(np.rint(point).astype(int)) for point in prediction_points]
+            cv2.circle(frame, camera, 7, (0, 235, 255), 2, cv2.LINE_AA)
+            cv2.circle(frame, forecast, 3, (255, 255, 255), -1, cv2.LINE_AA)
+            label = "Yellow ring: background    White dot: forecast"
+            for ink, width in [((20, 20, 20), 3), ((245, 245, 245), 1)]:
+                cv2.putText(frame, label, (12, frame.shape[0] - 37), cv2.FONT_HERSHEY_SIMPLEX,
+                            0.55, ink, width, cv2.LINE_AA)
         text = (
             f"Frame {number}    Target score {score:.4f}    {status}"
             if score is not None
             else "Frame 1    Seed box"
         )
-        cv2.rectangle(frame, (8, 8), (745, 109), (24, 24, 24), -1)
+        # Keep the forecast visible when the car passes behind the usual HUD position.
+        hud = frame
+        if prediction_points is not None and any(0 <= x < 755 and 0 <= y < 150 for x, y in prediction_points):
+            hud = frame[max(0, frame.shape[0] - 205):]
+        cv2.rectangle(hud, (8, 8), (745, 109), (24, 24, 24), -1)
         for label, xy, color in [
             (
                 f"Playback FPS {playback}     Tracking FPS {tracking}",
@@ -99,13 +180,43 @@ class DemoViewer(Viewer):
             ),
             (text, (18, 36), (245, 245, 245)),
             ("NanoTrack / " + ("core 0" if self.runtime == "board" else "simulator"), (18, 66), (225, 70, 235)),
-            ("KalmanNet / " + ("core 1" if self.runtime == "board" else "simulator"), (300, 66), (80, 240, 100)),
+            ("Final estimate / " + ("core 1" if self.runtime == "board" else "simulator"), (300, 66), final_color),
             ("R: search", (590, 66), (240, 240, 240)),
         ]:
             cv2.putText(
-                frame, label, xy, cv2.FONT_HERSHEY_SIMPLEX, 0.65, color, 1, cv2.LINE_AA
+                hud, label, xy, cv2.FONT_HERSHEY_SIMPLEX, 0.65, color, 1, cv2.LINE_AA
             )
-        return self.present(frame, start)
+        lost = tracking_state in {"Coasting", "Confirming", "Searching"}
+        if self.pause_on_loss and lost and not self.in_loss:
+            self.paused = True
+            print(f"Paused at frame {number} ({tracking_state})", flush=True)
+        self.in_loss = lost
+        while True:
+            mode = "Paused" if self.paused else "Slow" if self.slow else "Playing"
+            cv2.rectangle(hud, (8, 110), (625, 138), (24, 24, 24), -1)
+            cv2.putText(hud, f"{mode}   N next frame   Space play/pause   S slow (2 fps)   Q quit",
+                        (18, 130), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (245, 245, 245), 1, cv2.LINE_AA)
+            cv2.rectangle(frame, final_start, final_end, final_color, 3, cv2.LINE_AA)
+            cv2.imshow(self.title, frame)
+            period = 0.5 if self.slow else 1 / 30
+            delay = 75 if self.paused else max(1, round(1000 * (period - (perf_counter() - start))))
+            key = cv2.waitKey(delay) & 0xff
+            if key in (27, ord("q"), ord("Q")) or cv2.getWindowProperty(self.title, cv2.WND_PROP_VISIBLE) < 1:
+                raise PlaybackStopped
+            if key in (ord("n"), ord("N")):
+                self.paused = True
+                return key
+            if key == ord(" "):
+                self.paused = not self.paused
+                if self.paused:
+                    continue
+            if key in (ord("s"), ord("S")):
+                self.slow = True
+                self.paused = False
+            elif key == ord(" ") and not self.paused:
+                self.slow = False
+            if not self.paused or key in (ord("r"), ord("R")):
+                return key
 
 
 def replay(
@@ -119,16 +230,21 @@ def replay(
     feedback=True,
     video=VIDEO,
     coast_frames=60,
+    gain_log=None,
+    response_alerts=False,
+    detector=None,
 ):
-    tracker = Tracker(tracker_graph, params)
-    estimator = BoxEstimator(gain_graph, seed)
+    tracker = Tracker(tracker_graph, params, diagnostics=gain_log is not None)
+    estimator = BoxEstimator(gain_graph, seed, diagnostics=gain_log is not None)
     monitor = ConfidenceMonitor()
     cap = cv2.VideoCapture(str(video))
     count = 0
     try:
         if not cap.isOpened():
             raise OSError(f"Cannot open {video}")
-        with output.open("x") as fp:
+        with output.open("x") as fp, (
+            gain_log.open("x") if gain_log is not None else nullcontext()
+        ) as gain_fp:
             writer = csv.writer(fp)
             writer.writerow(
                 [
@@ -157,20 +273,36 @@ def replay(
                 ok, frame = cap.read()
                 if not ok:
                     raise OSError(f"Missing frame {number}")
+                match = None
+                prediction_points = None
+                transform = None
                 if number == 1:
                     if np.any(seed[:2] + seed[2:] > frame.shape[1::-1]):
                         raise ValueError("Seed extends beyond the first frame")
                     tracker.initialize(frame, seed)
                     controller = (
-                        Feedback(frame, seed, tracker, estimator, coast_frames)
+                        Feedback(
+                            frame,
+                            seed,
+                            tracker,
+                            estimator,
+                            coast_frames,
+                            diagnostics=gain_log is not None,
+                            response_alerts=response_alerts,
+                        )
                         if feedback
                         else None
                     )
                     # Preserve the seed template while building the adaptive appearance history.
                     locked_tracker = None
                     if feedback:
-                        locked_tracker = Tracker(tracker_graph, params)
+                        locked_tracker = Tracker(
+                            tracker_graph, params, diagnostics=gain_log is not None
+                        )
                         locked_tracker.initialize(frame, seed)
+                        previous_small = cv2.pyrDown(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
+                        locked_box = seed.copy()
+                        seed_velocity = np.zeros(2)
                         snapshots = deque(
                             [(number, frame.copy(), seed.copy())], maxlen=4
                         )
@@ -178,21 +310,53 @@ def replay(
                             [(patch(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), seed), None)],
                             maxlen=4,
                         )
-                        locked_filter = BoxEstimator(gain_graph, seed)
+                        seed_history = ResponseHistory()
+                        locked_filter = BoxEstimator(
+                            gain_graph, seed, diagnostics=gain_log is not None
+                        )
                     tracking_state = "Initialized"
                     raw = filtered = seed
                     score = step_ms = visual_score = None
                 else:
                     t = perf_counter()
+                    detections = detect(detector, frame) if detector is not None else None
                     if controller:
+                        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                        small = cv2.pyrDown(gray)
+                        active_box = locked_box if locked_tracker is not None else controller.box
+                        transform = camera_transform(previous_small, small, active_box)
+                        previous_small = small
                         if locked_tracker is not None:
+                            camera_box = locked_box.copy()
+                            if transform is not None:
+                                camera_box = move_box(locked_box, transform)
+                                locked_filter.move_camera(transform)
+                            prior = locked_filter.prediction()
+                            aim(locked_tracker, bounded(prior, frame.shape[1::-1]))
+                            seed_points = (camera_box[:2] + camera_box[2:] / 2, prior[:2] + prior[2:] / 2)
                             locked_raw, locked_score = locked_tracker.track(frame)
-                            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                            locked_match = associate(locked_raw, locked_score, detections) if detections is not None else None
+                            if locked_match is not None:
+                                locked_raw = locked_match.measurement
                             locked_visual = appearance_score(gray, locked_raw, seed_views)
                             seed_trusted = locked_score >= 0.95 and locked_visual >= APPEARANCE_MIN
+                            seed_trusted = seed_trusted and (locked_match is None or locked_match.supported)
+                            threshold = seed_history.threshold() if response_alerts else None
+                            seed_alert = threshold is not None and locked_tracker.margin < threshold
+                            if seed_alert:
+                                delta = locked_raw - prior
+                                distance = np.linalg.norm(delta[:2] + delta[2:] / 2)
+                                seed_trusted = (
+                                    seed_trusted
+                                    and locked_visual >= ALERT_APPEARANCE_MIN
+                                    and distance <= max(48, 3 * max(prior[2:]))
+                                )
                             if seed_trusted:
+                                if response_alerts:
+                                    seed_history.accepted.append(locked_tracker.margin)
                                 locked_box = locked_filter.update(locked_raw)
-                            if seed_trusted and number % 8 == 0:
+                                seed_velocity = locked_box[:2] + locked_box[2:] / 2 - seed_points[0]
+                            if seed_trusted and not seed_alert and number % 8 == 0:
                                 sample = bounded(locked_box, frame.shape[1::-1])
                                 snapshots.append(
                                     (
@@ -204,12 +368,16 @@ def replay(
                                 seed_views.append((patch(gray, sample), None))
                             if not seed_trusted:
                                 if overlap(controller.box, snapshots[-1][2]) <= 0.35:
-                                    controller.resume_from_seed_track(snapshots, number)
+                                    controller.resume_from_seed_track(snapshots, locked_box, seed_velocity)
                                 locked_tracker = None
                         raw, score, filtered, tracking_state, visual_score = controller.step(
-                            frame, number
+                            frame, number, gray, transform, detections
                         )
+                        match = controller.last_match
+                        prediction_points = controller.prediction_points
                         if locked_tracker is not None:
+                            match = locked_match
+                            prediction_points = seed_points
                             raw, score, filtered, tracking_state, visual_score = (
                                 locked_raw,
                                 locked_score,
@@ -243,17 +411,85 @@ def replay(
                         tracking_state,
                     ]
                 )
+                if gain_fp is not None:
+                    if number == 1:
+                        record = {
+                            "frame": number,
+                            "state": tracking_state,
+                            "applied": False,
+                            "reason": "seed",
+                        }
+                    else:
+                        seed_selected = controller is not None and locked_tracker is not None
+                        selected = locked_filter if seed_selected else estimator
+                        applied = (
+                            True
+                            if seed_selected or controller is None
+                            else controller.last_accepted
+                        )
+                        step = selected.last_step if applied else selected.inspect(raw)
+                        if step is None:
+                            raise RuntimeError(f"Missing KalmanNet diagnostics at frame {number}")
+                        record = {
+                            "frame": number,
+                            "state": tracking_state,
+                            "camera_transform": None if transform is None else transform.tolist(),
+                            "camera_only_center_xy": None if prediction_points is None else prediction_points[0].tolist(),
+                            "forecast_center_xy": None if prediction_points is None else prediction_points[1].tolist(),
+                            "filter": "seed" if seed_selected else "adaptive",
+                            "applied": applied,
+                            "reason": (
+                                "accepted_seed"
+                                if seed_selected
+                                else "observer"
+                                if controller is None
+                                else controller.last_reason
+                            ),
+                            "network_score": score,
+                            "appearance_score": visual_score,
+                            "response_alert": seed_alert if seed_selected else bool(controller and controller.last_trace["response_alert"]),
+                            "displayed_xywh": np.asarray(filtered).tolist(),
+                            "siamese": (
+                                locked_tracker.last_diagnostic
+                                if seed_selected
+                                else controller.last_siamese
+                                if controller is not None
+                                else tracker.last_diagnostic
+                            ),
+                            "controller": (
+                                None
+                                if controller is None or seed_selected
+                                else controller.last_trace
+                            ),
+                            **step,
+                        }
+                    if match is not None:
+                        record["detector_fusion"] = match.record()
+                    gain_fp.write(json.dumps(record, allow_nan=False) + "\n")
                 count += 1
                 if viewer:
+                    search_regions = []
+                    if number > 1:
+                        if controller is None:
+                            search_regions = [("NanoTrack crop", tracker.search_box)]
+                        elif locked_tracker is not None:
+                            search_regions = [("NanoTrack crop", locked_tracker.search_box)]
+                        else:
+                            search_regions = controller.search_regions
                     key = viewer.draw(
                         frame,
                         number,
-                        raw,
+                        match.nano_box if match is not None else raw,
                         filtered,
                         score,
-                        tracking_state + " / " + status,
+                        tracking_state + " / " + status + (
+                            f"  Joint {match.product:.2f}" if match is not None and match.product is not None else ""
+                        ),
                         start,
                         step_ms,
+                        search_regions,
+                        tracking_state,
+                        prediction_points,
                     )
                     if controller and key in (ord("r"), ord("R")):
                         locked_tracker = None
@@ -317,7 +553,19 @@ def main():
     parser.add_argument("--video", type=Path, default=VIDEO)
     parser.add_argument("--coast-frames", type=int, default=60)
     parser.add_argument("--runtime", choices=("board", "simulator"), default="board")
+    parser.add_argument(
+        "--gain-log",
+        action="store_true",
+        help="Save per-frame Kalman gain, innovation, and measurement decisions",
+    )
+    parser.add_argument("--response-alerts", action="store_true", help="Verify measurements after a drop in Siamese logit margin")
+    parser.add_argument("--pause-on-loss", action="store_true", help="Pause the viewer on entry into recovery")
+    parser.add_argument("--detector-onnx", type=Path, help="Fuse car detections from the RK3588 VisDrone simulator")
     args = parser.parse_args()
+    if args.detector_onnx and (args.observer or args.runtime != "simulator"):
+        parser.error("--detector-onnx requires simulator feedback mode")
+    if args.response_alerts and args.observer:
+        parser.error("--response-alerts requires feedback mode")
     if args.coast_frames < 1:
         parser.error("--coast-frames must be positive")
     if args.seed is None:
@@ -357,9 +605,10 @@ def main():
         error = verify_gain(gain, manifest)
         viewer = None
         if args.show:
-            viewer = DemoViewer("RK3588 " + args.runtime, "NanoTrack + KalmanNet", args.runtime)
+            viewer = DemoViewer("RK3588 " + args.runtime, "NanoTrack + KalmanNet", args.runtime, args.pause_on_loss)
             cv2.namedWindow(viewer.title, cv2.WINDOW_NORMAL)
             stack.callback(cv2.destroyAllWindows)
+        detector = stack.enter_context(detector_simulator(args.detector_onnx)) if args.detector_onnx else None
         blind = args.output / "blind.csv"
         started = perf_counter()
         frames = replay(
@@ -372,12 +621,16 @@ def main():
             feedback=not args.observer,
             video=args.video,
             coast_frames=args.coast_frames,
+            response_alerts=args.response_alerts,
+            detector=detector,
+            gain_log=args.output / "gain.jsonl" if args.gain_log else None,
         )
         report = {
             "frames": frames,
             "video": args.video.name,
             "replay_fps": (frames - 1) / (perf_counter() - started),
             "feedback": not args.observer,
+            "response_alerts": args.response_alerts,
             "coast_frames": args.coast_frames,
             "seed": seed.tolist(),
             "runtime": args.runtime,
@@ -388,6 +641,10 @@ def main():
         }
         if args.runtime == "simulator":
             report["kalmannet_onnx_sha256"] = digest(MODEL / "gain.onnx")
+        if args.detector_onnx:
+            report["detector_onnx_sha256"] = digest(args.detector_onnx)
+        if args.gain_log:
+            report["gain_log"] = "gain.jsonl"
         if args.audit:
             altered = args.output / "wrong-labels.csv"
             rng = np.random.default_rng(19)
@@ -399,6 +656,8 @@ def main():
                 seed,
                 altered,
                 reference=decoys,
+                detector=detector,
+                response_alerts=args.response_alerts,
                 video=args.video,
                 coast_frames=args.coast_frames,
                 feedback=not args.observer,

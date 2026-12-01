@@ -121,6 +121,7 @@ def main():
     parser.add_argument("--kalman", action="store_true", help="Show the gated Kalman comparison for a study candidate")
     parser.add_argument("--coast-frames", type=int, help="Prediction-only frames in the Kalman demo")
     parser.add_argument("--kalmannet-run", help="Run ID for the NanoTrack + KalmanNet viewer")
+    parser.add_argument("--gain-log", action="store_true", help="Save KalmanNet per-frame diagnostics")
     parser.add_argument("--observer", action="store_true")
     parser.add_argument("--seed", nargs=4, type=float)
     parser.add_argument("--clip", default="car1.mp4")
@@ -177,6 +178,8 @@ def main():
                 f"--show --video data/{args.clip} --coast-frames {args.coast_frames} --output artifacts/kalmannet/runs/{args.kalmannet_run}")
         if args.observer:
             play += " --observer"
+        if args.gain_log:
+            play += " --gain-log"
         if args.seed:
             play += " --seed " + " ".join(map(str, args.seed))
     print(f"Connecting to {HOST}.", flush=True)

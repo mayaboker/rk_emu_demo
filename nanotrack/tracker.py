@@ -20,8 +20,12 @@ def context_size(width, height):
     return np.sqrt((width + pad) * (height + pad))
 
 
+def crop_origin(center, side):
+    return np.floor(center - side / 2).astype(int)
+
+
 def crop(frame, center, side, output, mean):
-    x, y = np.floor(center - side / 2).astype(int)
+    x, y = crop_origin(center, side)
     height, width = frame.shape[:2]
     patch = frame[max(0, y):min(y + side, height), max(0, x):min(x + side, width)]
     patch = cv2.copyMakeBorder(patch, max(-y, 0), max(y + side - height, 0),
@@ -32,9 +36,11 @@ def crop(frame, center, side, output, mean):
 
 
 class Tracker:
-    def __init__(self, backend, params):
+    def __init__(self, backend, params, diagnostics=False):
         self.backend = backend
         self.params = params
+        self.diagnostics = diagnostics
+        self.last_diagnostic = None
 
     def initialize(self, frame, box):
         self.size = box[2:].copy()
@@ -45,7 +51,9 @@ class Tracker:
 
     def track(self, frame):
         scale = 127 / context_size(*self.size)
-        image = crop(frame, self.center, round(255 / scale), 255, self.mean)
+        side = round(255 / scale)
+        self.search_box = (*crop_origin(self.center, side), side, side)
+        image = crop(frame, self.center, side, 255, self.mean)
         features = self.backend.run("search", image)[0]
         cls, loc = self.backend.run("head", self.template, features)
         bg, fg = cls.reshape(2, -1)
@@ -59,6 +67,31 @@ class Tracker:
         penalty = np.exp(-(change - 1) * self.params.penalty)
         rank = (1 - self.params.window) * penalty * scores + self.params.window * WINDOW
         i = np.argmax(rank)
+        self.margin = float(fg[i] - bg[i])
+        if self.diagnostics:
+            row, col = divmod(int(i), 15)
+            distant = np.ones((15, 15), bool)
+            distant[max(0, row - 1) : row + 2, max(0, col - 1) : col + 2] = False
+            other = np.flatnonzero(distant.ravel())
+            runner = int(other[np.argmax(rank[other])])
+            logit_margin = fg - bg
+            self.last_diagnostic = {
+                "selected_index": int(i),
+                "selected_row_col": [row, col],
+                "selected_logit_margin": float(logit_margin[i]),
+                "selected_rank": float(rank[i]),
+                "runner_index": runner,
+                "runner_logit_margin": float(logit_margin[runner]),
+                "runner_rank": float(rank[runner]),
+                "rank_gap": float(rank[i] - rank[runner]),
+                "logit_gap": float(logit_margin[i] - logit_margin[runner]),
+                "background_logits": bg.tolist(),
+                "foreground_logits": fg.tolist(),
+                "foreground_scores": scores.tolist(),
+                "size_penalties": penalty.tolist(),
+                "ranking_values": rank.tolist(),
+                "box_offsets": loc.reshape(4, -1).tolist(),
+            }
         offset = np.array([right[i] - left[i], bottom[i] - top[i]]) / 2
         bounds = frame.shape[1::-1]
         self.center = np.clip(self.center + (GRID[:, i] + offset) / scale, 0, bounds)

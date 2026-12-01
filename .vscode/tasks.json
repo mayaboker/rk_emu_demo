@@ -98,7 +98,34 @@
     {
       "label": "NanoTrack V3 + KalmanNet: Play car1 in RK3588 emulator",
       "type": "shell",
-      "command": "run=artifacts/kalmannet/runs/emu-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --video data/car1.mp4 --output \"$run\"",
+      "command": "run=artifacts/kalmannet/runs/emu-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --gain-log --video data/car1.mp4 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Play car1 in RK3588 emulator with response alerts",
+      "type": "shell",
+      "command": "run=artifacts/kalmannet/runs/emu-alerts-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --pause-on-loss --response-alerts --gain-log --video data/car1.mp4 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Play car9 in RK3588 emulator with response alerts",
+      "type": "shell",
+      "command": "run=artifacts/kalmannet/runs/emu-car9-alerts-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --pause-on-loss --response-alerts --gain-log --video data/car9.avi --seed 439 438 99 169 --output \"$run\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "NanoTrack V3 + KalmanNet: Play car9 in RK3588 emulator with VisDrone fusion",
+      "type": "shell",
+      "command": "run=artifacts/kalmannet/runs/emu-car9-fusion-$(date -u +%Y%m%dT%H%M%SZ)-$$; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet --runtime simulator --show --pause-on-loss --response-alerts --detector-onnx artifacts/visdrone/visdrone.onnx --gain-log --video data/car9.avi --seed 439 438 99 169 --output \"$run\"",
       "options": {
         "cwd": "${workspaceFolder}"
       },

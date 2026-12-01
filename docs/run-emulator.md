@@ -24,10 +24,18 @@ Run the VS Code task **NanoTrack V3 + KalmanNet: Play car1 in RK3588 emulator**,
 ```bash
 run="artifacts/kalmannet/runs/emu-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --frozen python -m nanotrack.kalmannet \
-  --runtime simulator --show --video data/car1.mp4 --output "$run"
+  --runtime simulator --show --gain-log --video data/car1.mp4 --output "$run"
 ```
 
-The emulator builds the three INT8 NanoTrack graphs and the FP16 KalmanNet gain graph in memory. It checks the gain graph against the saved fixtures before playback. The first frame uses the bundled seed box. Magenta is the current NanoTrack proposal; green is the KalmanNet estimate or recovery forecast. The feedback controller steers the next search crop. It compares each proposal with trusted image patches, so a high network score alone cannot update KalmanNet during an appearance mismatch. Press **R** to request a search, or **Q** or **Esc** to close playback. A completed run saves `blind.csv` and `report.json` under the printed run path. The CSV includes `appearance_score`, a normalized patch correlation from -1 to 1. This is host simulation, so the window shows simulator labels and the report has no NPU core assignments.
+The emulator builds the three INT8 NanoTrack graphs and the FP16 KalmanNet gain graph in memory. It checks the gain graph against the saved fixtures before playback. The first frame uses the bundled seed box. Magenta shows the current NanoTrack proposal. The topmost red outline shows the final estimate, including the predicted location during recovery. The feedback controller steers the next search crop. It compares each proposal with trusted image patches, so a high network score alone cannot update KalmanNet during an appearance mismatch. Press **R** to request a search, or **Q** or **Esc** to close playback. A completed run saves `blind.csv` and `report.json` under the printed run path. The CSV includes `appearance_score`, a normalized patch correlation from -1 to 1. This is host simulation, so the window shows simulator labels and the report has no NPU core assignments.
+
+`--gain-log` also saves `gain.jsonl`, one JSON object per frame. Each update records the NanoTrack measurement, KalmanNet prediction, their difference in pixels and normalized coordinates, the 4×4 gain, and the resulting estimate. The `gain_coordinates` field names the rows and columns of the matrix. The gain log also gives the predicted, measured, and estimated width-to-height ratios. The `innovation_xywh` field uses pixel units and `innovation_normalized` uses the four gain coordinates. The `siamese` object saves all 225 background logits, foreground logits, softmax scores, size penalties, ranking values, and box offsets, plus the selected and runner-up locations. The runner-up excludes the 3×3 neighborhood around the selected location. The `controller` object records the motion forecast, velocity, distance gate, appearance candidate, verification, and overlap with a pending proposal. These are tracker outputs and decisions, not intermediate backbone feature tensors.
+
+`applied` says whether the measurement actually updated the filter. On a rejected frame, the gain and `hypothetical_estimate_xywh` are computed for inspection without changing filter state; `displayed_xywh` remains the coasting forecast. For example, frame 511 in the emulator diagnostic run had network score 0.988, appearance score −0.025, and `applied: false` with reason `appearance_mismatch`. Its hypothetical gain was similar to nearby accepted frames, so the gain alone did not establish whether the measurement was trustworthy.
+
+Add `--response-alerts` to test response verification during feedback playback. Each tracker compares the selected foreground-minus-background logit with half the median of its previous 30 accepted measurements. During an alert, the controller checks the proposed box against the motion forecast and requires patch correlation of at least 0.45 or agreement with a verified appearance-search candidate. It suspends routine template refreshes. A rejected proposal starts coasting, and two consecutive verified proposals can confirm a return and refresh the template. With `--gain-log`, inspect `response_alert` and the controller’s `initial_margin`, `alert_threshold` and `template_refreshed` fields.
+
+After a long gap in alerts mode, the second sighting can also confirm a return by matching the previous frame’s pending patch. The same comparison runs when NanoTrack and the recovery scan agree immediately or when a second NanoTrack crop verifies the scan. Both paths require strong network and scan responses, an available camera-aligned motion map, overlap between consecutive boxes, and agreement with the motion forecast. The controller retains the confirmed patch for the next frame, including when the car is partly outside the image. The gain log records this decision in `controller.confirmed_by_previous_view`.
 
 ## Reading NanoTrack's target score
 
@@ -60,3 +68,25 @@ uv run --frozen python -m nanotrack \
 ```
 
 On another PC, substitute the path to your extracted dataset. The experiment generates calibration inputs, builds FP16, mixed, and INT8 profiles, then evaluates qualifying profiles on the three car1 segments. Check `artifacts/acceptance.json` for results. To keep a separate experiment, pass `--out DIR` to both the preparation and replay commands.
+
+### Camera motion in the feedback replay
+
+The yellow ring shows where the previous estimate would land if the car moved with the background. The white dot adds the estimated movement of the car relative to the background. During recovery the orange scan follows this forecast or a candidate awaiting confirmation. Press **N** in the paused viewer to compare successive frames.
+
+Each feedback frame estimates a 2D rotation and translation from background feature tracks. The controller moves the KalmanNet state and its history into the new image coordinates before computing the prediction and innovation. Weak or poorly distributed feature matches skip the camera correction for that step. In the gain log, `camera_transform` maps previous-frame pixel coordinates into the current frame and is null when unavailable. The two overlay points are recorded as `camera_only_center_xy` and `forecast_center_xy`.
+
+### VisDrone car detection and tracker fusion
+
+Run **NanoTrack V3 + KalmanNet: Play car9 in RK3588 emulator with VisDrone fusion** to run the full-frame YOLOv8s detector once per video frame after initialization. The task uses the local FP16 conversion source at `artifacts/visdrone/visdrone.onnx`. The host simulator builds this static 384 × 640 RGB graph in memory. The corresponding board-format model is `artifacts/visdrone/car9/visdrone-rk3588-fp16.rknn`.
+
+The detector applies a 0.20 confidence threshold and per-class NMS at IoU 0.50. For this car seed, the controller selects the car detection with the greatest IoU against each NanoTrack proposal. At IoU ≥ 0.50 it multiplies the two scores. A product below 0.25 rejects the matched measurement. At IoU ≥ 0.85 and product ≥ 0.25 it uses the detector coordinates as the candidate measurement. Appearance, motion and recovery confirmation still decide acceptance. With no associated car the controller follows normal NanoTrack feedback. The product is an agreement score with its own threshold.
+
+The red outline is the final filtered or predicted box. The magenta outline and target score show the original NanoTrack proposal. The HUD shows the product for associated detections. With `--gain-log`, each measured frame includes `detector_fusion` with the original NanoTrack box, detector match, IoU, product and snap decision. The KalmanNet `measurement_xywh` is the proposed measurement after fusion and `applied` records acceptance.
+
+The detector source checkout used commit `ad25d21eba9911614b37728aac091efcebcd118e` of [Aerial-Detection](https://github.com/armaghanrafique/Aerial-Detection/tree/ad25d21eba9911614b37728aac091efcebcd118e). The Git checkout omitted the checkpoint, so the conversion used the author's [pinned VisDrone weights](https://huggingface.co/mshamrai/yolov8s-visdrone/blob/996db9c3fbdf92ecdcf58411449a39232bfbcff6/best.pt). Ultralytics 8.3.199 exported ONNX with static shape 1 × 3 × 384 × 640, opset 12, and simplify disabled.
+
+To build the RKNN and run detector-only playback to a new directory, use the existing ONNX file:
+
+```bash
+uv run --frozen python -m nanotrack.visdrone artifacts/visdrone/visdrone.onnx data/car9.avi artifacts/visdrone/car9-replay
+```
